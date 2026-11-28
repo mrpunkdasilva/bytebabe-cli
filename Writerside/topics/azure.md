@@ -20,7 +20,64 @@ One shot does everything:
 bytebabe az setup minha-org 'Meu Projeto'
 ```
 
-Setup in order: install `az` if missing → install the `azure-devops` extension → login (AAD) → save organization/project as CLI defaults. Re-run login explicitly with `setup --login`.
+Setup in order: install `az` if missing → install the `azure-devops` extension → login (AAD) → save organization/project as CLI defaults and to `~/.config/bytebabe/azure.json` (JSON, mode `0600`, multi-org aware). Re-run login explicitly with `setup --login`.
+
+The saved projects can be managed locally with readable commands (no `az` calls):
+
+```bash
+bytebabe az config projeto listar
+bytebabe az config projeto adicionar 'Outro Projeto'
+bytebabe az config projeto usar 'APPV - APP VIVO'
+bytebabe az config repositorio listar
+bytebabe az config repositorio adicionar meu-repo
+bytebabe az config repositorio usar meu-repo
+bytebabe az config --org outra-org projeto listar
+```
+
+Short aliases are also available: `az projeto`, `az repositorio` and `az pr-local`.
+
+Pull requests can also be tracked locally per repository (no `az` calls):
+
+```bash
+bytebabe az config pr listar
+bytebabe az config pr adicionar 368139
+bytebabe az config pr usar 368139
+bytebabe az config pr remover 368139
+bytebabe az config --repo outro-repo pr listar
+```
+
+The remote PR CRUD is available under `az pr`:
+
+```bash
+bytebabe az pr create "Minha alteração" main
+bytebabe az pr list
+bytebabe az pr read 368139
+bytebabe az pr edit 368139 --title "Novo título"
+bytebabe az pr delete 368139
+bytebabe az pr use 368139
+bytebabe az pr current
+```
+
+`create` stores the new ID as active locally; `delete` removes it. `read`, `edit`, `delete` and `merge` use the active PR when no ID is given. The legacy shorthand `bytebabe az pr "título" [base]` still creates a PR.
+
+Pipelines and their runs can be inspected with compact tables using the active organization/project:
+
+```bash
+bytebabe az pipes                  # active project
+bytebabe az pipe-repo              # active repository
+bytebabe az pipe-repo outro-repo   # another repository
+bytebabe az pipes --top 20 jenkins
+bytebabe az pipes --folder '\\Jenkins'
+bytebabe az runs --top 20
+bytebabe az run-repo --top 20
+bytebabe az run-repo outro-repo
+bytebabe az runs --result failed
+bytebabe az runs "merge-validator"
+```
+
+`bytebabe az merge` without an ID uses the active PR from `azure.json`; otherwise it looks up the active PR for the current branch.
+
+Commands such as `branches`, `tags`, `projects`, `prs` and `pr` pick up those active values automatically; explicit arguments still take precedence.
 
 Accepted identifiers:
 
@@ -47,7 +104,9 @@ bytebabe az login --pat https://dev.azure.com/minha-org   # PAT (token never ech
 | `prs [term] [options]` | `pr-list`, `search-pr`, `pr-search`, `find-pr` | List, search, filter, group and dashboard PRs |
 | `merge [id] [merge\|squash]` | — | Complete a PR; without an ID, finds the PR for the current branch |
 | `pr-manage` | — | Passthrough: show/update/vote/add reviewers/abandon PRs |
-| `projects [org]` | `proj` | List projects in a compact table |
+| `projects [org]` | `proj` | List remote projects in a compact table |
+| `config project <action>` | `cfg`, `c`, `p` | Local CRUD in `azure.json`: `l`, `a`, `d`, `u`, `c` (or long forms); `--org <name>` supported |
+| `config repo <action>` | `cfg`, `c`, `r` | Same local CRUD for repositories (`repositories[]`/`repository` in `azure.json`) |
 | `project` | `repo`, `pipeline`, `boards`, `artifacts`, `devops`, `cli` | Passthrough to the matching `az` group with table render |
 | `branches <repo>` | `br`, `refs` | List branches sorted, compact and paginated |
 | `tags <repo>` | `tag` | List tags sorted, compact and paginated |

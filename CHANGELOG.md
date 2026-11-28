@@ -6,6 +6,22 @@ All notable changes to ByteBabe CLI will be documented in this cyberpunk-styled 
 
 ## Latest Changes
 
+### Added
+- `bytebabe azure setup/login <org>` também salva organização e projeto em `~/.config/bytebabe/azure.json` (JSON 600, escrita atômica; respeita o schema multi-organização com `activeOrganization`/`organizations[]`), mantendo os defaults do `az devops configure`
+- `bytebabe azure config`: CRUD local legível de projetos (`projeto`), repositórios (`repositorio`) e PRs (`pr`) no `azure.json` — `listar`/`adicionar`/`remover`/`usar`/`atual` (alias antigos `p`/`r`/`l`/`a`/`d`/`u`/`c` mantidos), `--org <organização>` e `--repo <repositório>` para o escopo dos PRs; opera apenas no arquivo local, sem chamar o `az`
+- Atalhos legíveis para o config local: `az projeto`, `az repositorio` e `az pr-local`
+- `bytebabe azure pr` agora é CRUD completo: `create`, `list`, `read/show`, `edit/update`, `delete`, `merge`, `use` e `current`; a forma curta `bytebabe az pr "título" [base]` continua criando
+- `pr create` salva o novo ID como ativo no `azure.json`; `pr delete` o remove; `pr read/edit/delete` usam o PR ativo quando nenhum ID é informado
+- `bytebabe azure pipelines` (aliases `pipes`, `pipeline-list`, `pipe-list`) lista pipelines do projeto ativo em tabela compacta, com `--top`, `--name`, `--folder`, filtro livre, `--org`/`--project` e paginação via `less`
+- `bytebabe az pipe-repo` / `az run-repo` (ou `--repo` sem valor) filtra pipelines/execuções pelo repositório ativo do `azure.json`; `--repo outro-repo` aceita outro repositório
+- `bytebabe azure runs` (aliases `pipeline-runs`, `pipe-runs`, `pipes-runs`) lista execuções recentes com `--top`, `--status`, `--result`, `--branch` e filtro por pipeline
+- `branches`, `tags`, `projects`, `prs` e `pr` agora usam organization/project/repository ativos do `azure.json` quando não informados; argumentos explícitos continuam tendo prioridade
+
+### Fixed
+- `branches`/`tags` voltaram a renderizar refs quando o `az` retorna uma lista diretamente (o parser só aceitava `{value: [...]}` e descartava os dados em silêncio)
+- `merge` não envia mais `--project`/`--repository` ao `az repos pr update`, que aceita apenas `--organization` nesse subcomando
+- `merge` sem ID usa o PR ativo salvo no `azure.json` antes de procurar o PR da branch atual
+
 ## [1.7.0] - 2026-11-16
 
 ### Added

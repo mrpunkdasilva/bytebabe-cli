@@ -301,8 +301,47 @@ bytebabe ide status zed
 ```bash
 # One-shot setup (CLI + extension + login + org/project defaults)
 bytebabe azure setup minha-org 'Meu Projeto'
+# Org/project are saved to ~/.config/bytebabe/azure.json (0600, multi-org aware) as well as az devops configure
 
-# Create a PR from the current branch
+# Local CRUD — readable form (no az calls)
+bytebabe az config projeto listar
+bytebabe az config projeto adicionar 'Outro Projeto'
+bytebabe az config projeto usar 'APPV - APP VIVO'
+bytebabe az config projeto remover 'Outro Projeto'
+bytebabe az config repositorio listar
+bytebabe az config repositorio adicionar meu-repo
+bytebabe az config repositorio usar meu-repo
+bytebabe az config repositorio remover meu-repo
+bytebabe az config pr listar
+bytebabe az config pr adicionar 368139
+bytebabe az config pr usar 368139
+bytebabe az config pr remover 368139
+bytebabe az config --org outra-org projeto listar
+bytebabe az config --repo outro-repo pr listar
+
+# Shortcut aliases: az projeto | az repositorio | az pr-local
+bytebabe az projeto atual
+bytebabe az repositorio usar meu-repo
+bytebabe az pr-local usar 368139
+
+# merge uses the active PR from azure.json when no id is given
+bytebabe az merge
+
+# commands pick up those active values automatically (explicit args still win)
+bytebabe az branches
+bytebabe az tags
+bytebabe az prs
+
+# Remote PR CRUD (create/read/edit/delete) with local active PR
+bytebabe az pr create "Minha alteração" main
+bytebabe az pr list
+bytebabe az pr read 368139
+bytebabe az pr edit 368139 --title "Novo título"
+bytebabe az pr delete 368139
+bytebabe az pr use 368139        # set active locally (alias of az cfg pr u)
+bytebabe az pr current           # alias of az cfg pr c
+
+# Legacy shorthand still creates a PR
 bytebabe azure pr "Minha alteração" main
 
 # List, search and group pull requests
@@ -313,6 +352,18 @@ bytebabe azure prs --stats
 
 # Merge a PR (merge or squash)
 bytebabe azure merge 20 squash
+
+# Pipelines viewer (aliases: pipes, runs)
+bytebabe az pipes                  # projeto ativo
+bytebabe az pipe-repo              # repositório ativo
+bytebabe az pipe-repo outro-repo   # outro repositório
+bytebabe az pipes --top 20 jenkins
+bytebabe az pipes --folder '\\Jenkins'
+bytebabe az runs --top 20
+bytebabe az run-repo --top 20      # runs do repositório ativo
+bytebabe az run-repo outro-repo    # runs de outro repositório
+bytebabe az runs --result failed
+bytebabe az runs "merge-validator"
 
 # Projects, branches and tags
 bytebabe azure projects minha-org

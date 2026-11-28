@@ -16,6 +16,65 @@ check_az_cli() {
     fi
 }
 
+_az_ctx_init() {
+    _AZ_CTX_ARGS=("$@")
+}
+
+_az_ctx_has() {
+    local arg candidate
+    for arg in "${_AZ_CTX_ARGS[@]}"; do
+        for candidate in "$@"; do
+            [[ "$arg" == "$candidate" || "$arg" == "$candidate="* ]] && return 0
+        done
+    done
+    return 1
+}
+
+_az_ctx_add_org() {
+    local value
+    value=$(_az_config_get organization)
+    if [ -n "$value" ] && ! _az_ctx_has --organization --org; then
+        _AZ_CTX_ARGS+=(--organization "$value")
+    fi
+}
+
+_az_ctx_add_project() {
+    local value
+    value=$(_az_config_get project)
+    if [ -n "$value" ] && ! _az_ctx_has --project -p; then
+        _AZ_CTX_ARGS+=(--project "$value")
+    fi
+}
+
+_az_ctx_add_repo() {
+    local value
+    value=$(_az_config_get repository)
+    if [ -n "$value" ] && ! _az_ctx_has --repository -r; then
+        _AZ_CTX_ARGS+=(--repository "$value")
+    fi
+}
+
+_az_ctx_apply() {
+    local scope=${1:-all}
+    case "$scope" in
+        org) _az_ctx_add_org ;;
+        org-project) _az_ctx_add_org; _az_ctx_add_project ;;
+        *)
+            _az_ctx_add_org
+            _az_ctx_add_project
+            _az_ctx_add_repo
+            ;;
+    esac
+}
+
+_az_saved_repo() {
+    _az_config_get repository
+}
+
+_az_saved_org() {
+    _az_config_get organization
+}
+
 # A partir do stderr de uma chamada az, imprime orientação específica.
 # Reconhece falhas de autenticação (sessão expirada ou sem az login).
 _az_guidance() {

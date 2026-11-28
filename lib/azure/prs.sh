@@ -33,19 +33,136 @@ az_pr() {
     local body
     body=$(git log --format='- %s' "origin/$base..HEAD" 2>/dev/null || git log --format='- %s' "$base..HEAD" 2>/dev/null)
 
+    local args=(repos pr create --detect false
+        --title "$title"
+        --source-branch "$current_branch"
+        --target-branch "$base"
+        --description "${body:-$title}"
+        --output json
+        --query '{ID:pullRequestId, Titulo:title, Status:status}')
+    _az_ctx_init "${args[@]}"
+    _az_ctx_apply all
+    args=("${_AZ_CTX_ARGS[@]}")
+
     echo -e "${CYBER_BLUE}Criando pull request de $current_branch para $base...${RESET}"
-    if az repos pr create --detect false \
-        --title "$title" \
-        --source-branch "$current_branch" \
-        --target-branch "$base" \
-        --description "${body:-$title}" \
-        --output table \
-        --query '{ID:pullRequestId, Titulo:title, Status:status}'; then
-        echo -e "${CYBER_GREEN}Pull request criado com sucesso!${RESET}"
-    else
+    local payload
+    if ! payload=$(az "${args[@]}"); then
         echo -e "${CYBER_RED}Falha ao criar pull request!${RESET}"
         return 1
     fi
+    _az_render "$payload"
+    echo -e "${CYBER_GREEN}Pull request criado com sucesso!${RESET}"
+
+    local created_id
+    created_id=$(printf '%s' "$payload" | jq -r '.ID // .id // .pullRequestId // empty' 2>/dev/null)
+    if [ -n "$created_id" ] && declare -F az_config >/dev/null; then
+        az_config pr u "$created_id" >/dev/null 2>&1
+        echo -e "${CYBER_BLUE}PR $created_id salvo e ativo no config local.${RESET}"
+    fi
+}
+
+_az_pr_resolve_id() {
+    local value=${1:-}
+    case "$value" in
+        --id=*) value=${value#--id=} ;;
+        --id) value=${2:-} ;;
+    esac
+    if [ -z "$value" ] && declare -F _az_config_get >/dev/null; then
+        value=$(_az_config_get pr 2>/dev/null)
+    fi
+    if [[ ! "$value" =~ ^[0-9]+$ ]]; then
+        echo -e "${CYBER_RED}ID de pull request inválido ou ausente: ${value:-<vazio>}${RESET}"
+        echo -e "${CYBER_YELLOW}Defina um ativo com: ${CYBER_GREEN}bytebabe az pr use <id>${RESET}"
+        return 1
+    fi
+    printf '%s' "$value"
+}
+
+az_pr_show() {
+    check_az_cli || return 1
+    local id
+    id=$(_az_pr_resolve_id "$@") || return 1
+
+    local args=(repos pr show --id "$id")
+    _az_ctx_init "${args[@]}"
+    _az_ctx_apply org
+    args=("${_AZ_CTX_ARGS[@]}")
+    _az_run "${args[@]}"
+}
+
+az_pr_edit() {
+    check_az_cli || return 1
+    local id=""
+
+    case "${1:-}" in
+        --id=*) id=${1#--id=}; shift ;;
+        --id) id=${2:-}; shift 2 ;;
+        [0-9]*) id=$1; shift ;;
+    esac
+    if [ -z "$id" ] && declare -F _az_config_get >/dev/null; then
+        id=$(_az_config_get pr 2>/dev/null)
+    fi
+    if [[ ! "$id" =~ ^[0-9]+$ ]]; then
+        echo -e "${CYBER_RED}ID de pull request inválido ou ausente: ${id:-<vazio>}${RESET}"
+        echo -e "${CYBER_YELLOW}Defina um ativo com: ${CYBER_GREEN}bytebabe az pr use <id>${RESET}"
+        return 1
+    fi
+    if (( $# == 0 )); then
+        echo -e "${CYBER_RED}Especifique pelo menos uma alteração.${RESET}"
+        echo -e "Uso: bytebabe azure pr edit <id> --title 'novo título' [--description '...'] [--status active]"
+        return 2
+    fi
+
+    local args=(repos pr update --id "$id")
+    local has_detect=false item
+    for item in "$@"; do
+        [[ "$item" == --detect || "$item" == --detect=* ]] && has_detect=true
+    done
+    [ "$has_detect" = false ] && args+=(--detect false)
+    args+=("$@")
+    _az_ctx_init "${args[@]}"
+    _az_ctx_apply org
+    args=("${_AZ_CTX_ARGS[@]}")
+    _az_run "${args[@]}"
+}
+
+az_pr_delete() {
+    check_az_cli || return 1
+    local id
+    id=$(_az_pr_resolve_id "$@") || return 1
+
+    local args=(repos pr update --detect false --id "$id" --status abandoned)
+    _az_ctx_init "${args[@]}"
+    _az_ctx_apply org
+    args=("${_AZ_CTX_ARGS[@]}")
+
+    if _az_run "${args[@]}"; then
+        if declare -F az_config >/dev/null; then
+            az_config pr d "$id" >/dev/null 2>&1
+        fi
+        echo -e "${CYBER_GREEN}PR $id abandonado e removido do config local.${RESET}"
+    else
+        echo -e "${CYBER_RED}Falha ao abandonar o pull request $id.${RESET}"
+        return 1
+    fi
+}
+
+az_pr_crud() {
+    local action=${1:-}
+    [ -n "$action" ] && shift
+
+    case "$action" in
+        ""|help|-h|--help) az_pr_help ;;
+        create|new|criar|n) az_pr "$@" ;;
+        list|ls|l) az_prs "$@" ;;
+        read|show|get|r) az_pr_show "$@" ;;
+        edit|update|u) az_pr_edit "$@" ;;
+        delete|remove|rm|del|abandon|d) az_pr_delete "$@" ;;
+        merge|complete|m) az_merge "$@" ;;
+        use|ativo|active) az_config pr use "$@" ;;
+        current|atual) az_config pr current ;;
+        *) az_pr "$action" "$@" ;;
+    esac
 }
 
 az_prs() {
@@ -105,6 +222,9 @@ az_prs() {
     local az_cmd=(repos pr list --detect false --status "$status" --top "$top" --output tsv)
     az_cmd+=(--query "[].[pullRequestId, title, sourceRefName, targetRefName, createdBy.displayName, creationDate]")
     [ ${#extra_az[@]} -gt 0 ] && az_cmd+=("${extra_az[@]}")
+    _az_ctx_init "${az_cmd[@]}"
+    _az_ctx_apply all
+    az_cmd=("${_AZ_CTX_ARGS[@]}")
 
     local raw_rows err_tmp
     err_tmp=$(mktemp "${TMPDIR:-/tmp}/bytebabe-az-err.XXXXXX")
@@ -235,12 +355,21 @@ az_merge() {
             ;;
     esac
 
+    if [ -z "$id" ] && declare -F _az_config_get >/dev/null; then
+        id=$(_az_config_get pr 2>/dev/null)
+    fi
+
     if [ -z "$id" ]; then
         _az_check_repo || return 1
         local current_branch
+        local -a lookup_args
         current_branch=$(_az_current_branch)
-        id=$(az repos pr list --detect false --status active --source-branch "$current_branch" \
-            --query "[0].pullRequestId" --output tsv 2>/dev/null)
+        lookup_args=(repos pr list --detect false --status active --source-branch "$current_branch"
+            --query "[0].pullRequestId" --output tsv)
+        _az_ctx_init "${lookup_args[@]}"
+        _az_ctx_apply all
+        lookup_args=("${_AZ_CTX_ARGS[@]}")
+        id=$(az "${lookup_args[@]}" 2>/dev/null)
         if [ -z "$id" ]; then
             echo -e "${CYBER_RED}Nenhum pull request ativo para a branch $current_branch!${RESET}"
             return 1
@@ -252,9 +381,14 @@ az_merge() {
         return 1
     fi
 
+    local -a update_args=(repos pr update --detect false --id "$id" --status completed
+        --squash "$squash" --output table --query '{ID:pullRequestId, Status:status}')
+    _az_ctx_init "${update_args[@]}"
+    _az_ctx_apply org
+    update_args=("${_AZ_CTX_ARGS[@]}")
+
     echo -e "${CYBER_BLUE}Fazendo merge (${method}) do pull request $id...${RESET}"
-    if az repos pr update --detect false --id "$id" --status completed --squash "$squash" \
-        --output table --query '{ID:pullRequestId, Status:status}'; then
+    if az "${update_args[@]}"; then
         echo -e "${CYBER_GREEN}Merge solicitado com sucesso!${RESET}"
         echo -e "${CYBER_YELLOW}Se houver políticas de branch, o merge conclui após as aprovações.${RESET}"
     else

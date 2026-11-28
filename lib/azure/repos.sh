@@ -11,7 +11,12 @@ az_projects() {
     if [ -n "${1:-}" ]; then
         org_url=$(_az_org_url "$1")
         args+=(--organization "$org_url")
+    else
+        org_url=$(_az_saved_org)
     fi
+    _az_ctx_init "${args[@]}"
+    _az_ctx_apply org
+    args=("${_AZ_CTX_ARGS[@]}")
     # Versões novas do az retornam {value: [...]}; antigas, uma lista
     args+=(--query "sort_by((value || @), &name)[].[name, visibility, lastUpdateTime]")
 
@@ -48,6 +53,7 @@ az_projects() {
 _az_refs_table() {
     local repo=$1 kind=$2 org=${3:-}
     local prefix label usage noun
+    [ -n "$repo" ] || repo=$(_az_saved_repo)
     case "$kind" in
         heads)
             prefix="refs/heads/"
@@ -71,6 +77,7 @@ _az_refs_table() {
     if [ -z "$repo" ]; then
         echo -e "${CYBER_RED}Especifique o repositório!${RESET}"
         echo -e "Uso: $usage"
+        echo -e "${CYBER_YELLOW}Ou defina um padrão: ${CYBER_GREEN}bytebabe az cfg r u <repo>${RESET}"
         return 1
     fi
 
@@ -79,7 +86,12 @@ _az_refs_table() {
     if [ -n "$org" ]; then
         org_url=$(_az_org_url "$org")
         args+=(--organization "$org_url")
+    else
+        org_url=$(_az_saved_org)
     fi
+    _az_ctx_init "${args[@]}"
+    _az_ctx_apply all
+    args=("${_AZ_CTX_ARGS[@]}")
     local query_str="[?starts_with(name, '${prefix}')].{ref: name, id: objectId, autor: (creator.displayName || '-')}"
     args+=(--query "$query_str")
 
@@ -101,7 +113,7 @@ _az_refs_table() {
     # quanto o payload cru (name/objectId/creator.displayName).
     local rows
     rows=$(printf '%s' "$payload" | jq -r '
-        ( .value // . )
+        (if type == "object" then (.value // .) else . end)
         | map({
             ref:   ((.ref // .name) // "" | sub("^refs/(heads|tags)/"; "")),
             id:    ((.id // .objectId) // "" | if (type == "string" or type == "number") and (length | tonumber) >= 8 then tostring[0:8] else tostring end),

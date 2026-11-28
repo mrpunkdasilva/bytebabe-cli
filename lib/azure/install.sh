@@ -139,17 +139,24 @@ _az_login_aad() {
 
 # Salva organização/projeto como defaults do az devops
 _az_save_org() {
-    local org=$1 project=${2:-}
+    local org=$1 project=${2:-} prefix=${3:-}
+    local org_url
 
     if [ -z "$project" ]; then
         project=$(_az_project_from_url "$org")
     else
         project=$(_az_url_decode "$project")
     fi
-    local defaults=("organization=$(_az_org_url "$org")")
+    org_url=$(_az_org_url "$org")
+    local defaults=("organization=$org_url")
     [ -n "$project" ] && defaults+=("project=$project")
     az devops configure --defaults "${defaults[@]}" || return 1
-    echo -e "${CYBER_GREEN}Padrão salvo: ${defaults[*]}${RESET}"
+    _az_config_set organization "$org_url" || return 1
+    if [ -n "$project" ]; then
+        _az_config_set project "$project" || return 1
+    fi
+    echo -e "${CYBER_GREEN}${prefix}Padrão salvo: ${defaults[*]}${RESET}"
+    echo -e "${CYBER_GRAY}${prefix}Também em $_AZ_USER_CONFIG (permissão somente para seu usuário).${RESET}"
 }
 
 # bytebabe azure login [org]
@@ -211,7 +218,7 @@ az_setup() {
     echo -e "  1. Instala o Azure CLI (az), se ainda não existir"
     echo -e "  2. Instala a extensão azure-devops (necessária para PRs e projetos)"
     echo -e "  3. Faz login na sua conta Microsoft (bytebabe azure login)"
-    echo -e "  4. Salva a organização/projeto padrão, para não repetir nos comandos"
+    echo -e "  4. Salva a organização/projeto padrão no az e no config do bytebabe ($_AZ_USER_CONFIG)"
     echo
     echo -e "${CYBER_YELLOW}Organização:${RESET} é o nome que aparece na URL do seu Azure DevOps:"
     echo -e "  https://dev.azure.com/${CYBER_CYAN}<organização>${RESET}/<projeto>"
@@ -251,15 +258,7 @@ az_setup() {
     fi
 
     if [ -n "$org" ]; then
-        if [ -z "$project" ]; then
-            project=$(_az_project_from_url "$org")
-        else
-            project=$(_az_url_decode "$project")
-        fi
-        local defaults=("organization=$(_az_org_url "$org")")
-        [ -n "$project" ] && defaults+=("project=$project")
-        az devops configure --defaults "${defaults[@]}" || return 1
-        echo -e "${CYBER_GREEN}[4/4] Padrão salvo: ${defaults[*]}${RESET}"
+        _az_save_org "$org" "$project" "[4/4] " || return 1
     else
         echo -e "${CYBER_YELLOW}[4/4] Nenhuma organização padrão definida.${RESET}"
         echo -e "  Ela será detectada pelo remote do repositório ou informada em cada comando."

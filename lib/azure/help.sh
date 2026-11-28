@@ -17,6 +17,28 @@ _az_help_entry() {
     printf '\n'
 }
 
+az_pr_help() {
+    printf '\n%b%s%b\n' "$CYBER_PURPLE" '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━' "$RESET"
+    printf '  %b%s%b\n\n' "$CYBER_YELLOW" 'PULL REQUESTS — CRUD REMOTO + ATIVO LOCAL' "$RESET"
+    printf '  %bUso:%b bytebabe azure pr <ação> [args]\n\n' "$CYBER_YELLOW" "$RESET"
+    printf '  %b%-10s%b %s\n' "$CYBER_GREEN" "create" "$RESET" 'Cria PR da branch atual (título obrigatório); define como ativo no config local'
+    printf '  %b%-10s%b %s\n' "$CYBER_GREEN" "list" "$RESET" 'Lista/busca PRs remotos (alias de bytebabe azure prs)'
+    printf '  %b%-10s%b %s\n' "$CYBER_GREEN" "read" "$RESET" 'Mostra detalhes de um PR; sem ID usa o ativo do azure.json'
+    printf '  %b%-10s%b %s\n' "$CYBER_GREEN" "edit" "$RESET" 'Atualiza título, descrição, status etc. de um PR'
+    printf '  %b%-10s%b %s\n' "$CYBER_GREEN" "delete" "$RESET" 'Abandona um PR e o remove do config local'
+    printf '  %b%-10s%b %s\n' "$CYBER_GREEN" "merge" "$RESET" 'Completa um PR (alias de bytebabe azure merge)'
+    printf '  %b%-10s%b %s\n' "$CYBER_GREEN" "use" "$RESET" 'Marca um PR como ativo no config local'
+    printf '  %b%-10s%b %s\n\n' "$CYBER_GREEN" "current" "$RESET" 'Mostra o PR ativo no config local'
+    printf '  %bExemplos:%b\n' "$CYBER_YELLOW" "$RESET"
+    printf '    %b$ bytebabe az pr "Minha alteração" main%b\n' "$CYBER_CYAN" "$RESET"
+    printf '    %b$ bytebabe az pr read 368139%b\n' "$CYBER_CYAN" "$RESET"
+    printf '    %b$ bytebabe az pr edit 368139 --title "Novo título"%b\n' "$CYBER_CYAN" "$RESET"
+    printf '    %b$ bytebabe az pr delete 368139%b\n' "$CYBER_CYAN" "$RESET"
+    printf '    %b$ bytebabe az pr use 368139%b\n' "$CYBER_CYAN" "$RESET"
+    printf '    %b$ bytebabe az pr current%b\n\n' "$CYBER_CYAN" "$RESET"
+    printf '  %bConfig local completo:%b bytebabe az cfg pr l|a|d|u|c (com --org/--repo)\n\n' "$CYBER_YELLOW" "$RESET"
+}
+
 az_help() {
     printf '  %bAZURE DEVOPS | CENTRAL DE COMANDOS%b\n' "$CYBER_BLUE" "$RESET"
     printf '  bytebabe azure <comando> [argumentos]  |  alias: az, ado\n'
@@ -33,8 +55,11 @@ az_help() {
         "bytebabe az setup --login minha-org 'Meu Projeto'  # refaz o login"
 
     _az_help_section '02 / PULL REQUESTS'
-    _az_help_entry pr 'Cria um PR da branch atual para a base indicada (padrão: main/master).' \
-        'bytebabe az pr "Minha alteração" main'
+    _az_help_entry pr 'CRUD de PRs: create, list, read, edit, delete, merge, use e current.' \
+        'bytebabe az pr "Minha alteração" main' \
+        'bytebabe az pr read 368139' \
+        'bytebabe az pr edit 368139 --title "Novo título"' \
+        'bytebabe az pr use 368139'
     _az_help_entry prs 'Lista, pesquisa, filtra e categoriza PRs (busca por termo, tipo, autor ou branch).' \
         'bytebabe az prs' \
         'bytebabe az prs "vivo"' \
@@ -45,7 +70,7 @@ az_help() {
         'bytebabe az prs --by-author' \
         'bytebabe az prs --stats' \
         'bytebabe az prs --help'
-    _az_help_entry merge 'Completa o PR indicado; sem ID, procura o PR da branch atual.' \
+    _az_help_entry merge 'Completa o PR indicado; sem ID, usa o PR ativo do azure.json ou o da branch atual.' \
         'bytebabe az merge 20 merge' 'bytebabe az merge 20 squash'
     _az_help_entry pr-manage 'Consulta, atualiza, vota, adiciona revisores ou abandona PRs.' \
         'bytebabe az pr-manage show --id 20' \
@@ -72,6 +97,22 @@ az_help() {
         'bytebabe az tags <repo> https://dev.azure.com/minha-org'
 
     _az_help_section '04 / ENTREGA E PLANEJAMENTO'
+    _az_help_entry pipelines 'Lista pipelines do projeto ativo em tabela compacta (aliases: pipes, pipeline-list).' \
+        'bytebabe az pipes' \
+        'bytebabe az pipes jenkins' \
+        'bytebabe az pipes --folder "\\Jenkins"'
+    _az_help_entry pipe-repo 'Lista pipelines do repositório ativo ou de outro informado (alias: pipeline-repo).' \
+        'bytebabe az pipe-repo' \
+        'bytebabe az pipe-repo outro-repo' \
+        'bytebabe az pipes --repo'
+    _az_help_entry runs 'Lista execuções recentes dos pipelines (aliases: pipeline-runs, pipe-runs).' \
+        'bytebabe az runs' \
+        'bytebabe az runs --top 20 --result failed' \
+        'bytebabe az runs "merge-validator"'
+    _az_help_entry run-repo 'Lista execuções do repositório ativo ou de outro informado (alias: pipeline-run-repo).' \
+        'bytebabe az run-repo' \
+        'bytebabe az run-repo outro-repo --top 20' \
+        'bytebabe az runs --repo'
     _az_help_entry pipeline 'Cria/executa pipelines e consulta runs, logs, variáveis e agentes.' \
         'bytebabe az pipeline list --output table' \
         'bytebabe az pipeline run --name meu-pipeline --branch main' \
@@ -103,6 +144,16 @@ az_help() {
     printf '    O az usa os padrões do setup ou detecta pelo remote Git.\n'
     printf '    Use --detect false para usar só os padrões, quando suportado.\n'
     printf '    Os grupos completos encaminham seus argumentos diretamente ao az.\n\n'
+    _az_help_entry config 'CRUD local legível de projeto, repositório e PR no azure.json; atalhos: cfg/c, p, r, pr.' \
+        'bytebabe az config projeto atual' \
+        "bytebabe az config projeto usar 'Meu Projeto'" \
+        'bytebabe az config repositorio listar' \
+        'bytebabe az config repositorio usar meu-repo' \
+        'bytebabe az config pr listar' \
+        'bytebabe az config pr usar 368139' \
+        'bytebabe az projeto atual' \
+        'bytebabe az repositorio usar meu-repo' \
+        'bytebabe az pr-local usar 368139'
     _az_help_entry '--help' 'Mostra operações e parâmetros de cada grupo ou subcomando.' \
         'bytebabe az repo --help' \
         'bytebabe az pr-manage reviewer add --help'

@@ -17,7 +17,7 @@ _bytebabe_completion() {
     local devtools_subcmds="terminal term t database db d api a browser bwsr b docker install-docker help h"
     local terminal_subcmds="zsh z ohmyzsh omz oh-my-zsh spaceship sp space atuin altuin at plugins p all a help h"
     local db_subcmds="setup start backup restore"
-    local azure_subcmds="install setup pr prs search-pr projects branches tags merge project repo pr-manage pipeline boards artifacts devops cli help"
+    local azure_subcmds="install setup login pr prs search-pr projects branches tags merge projeto repositorio pr-local pull-request config cfg c project repo pr-manage pipelines pipes pipeline-list pipe-list pipe-repo pipeline-repo runs pipeline-runs pipe-runs pipes-runs run-repo pipeline-run-repo pipeline boards artifacts devops cli help"
     local agent_subcmds="init update status remove help h"
     local sonar_subcmds="login project proj pr pull overview resumo painel ov issues show issue rule rules metrics gate hotspots version help h"
 

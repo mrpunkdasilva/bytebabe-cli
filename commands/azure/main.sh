@@ -59,7 +59,7 @@ azure_command_help() {
             echo -e "  ${CYBER_GREEN}1.${RESET} Instala o Azure CLI, se ainda não existir"
             echo -e "  ${CYBER_GREEN}2.${RESET} Instala a extensão azure-devops (necessária para PRs, repos e boards)"
             echo -e "  ${CYBER_GREEN}3.${RESET} Faz login na sua conta Microsoft (AAD)"
-            echo -e "  ${CYBER_GREEN}4.${RESET} Salva organização/projeto padrão via az devops configure --defaults"
+            echo -e "  ${CYBER_GREEN}4.${RESET} Salva organização/projeto via az devops configure e no config do bytebabe"
             echo ""
             echo -e "${CYBER_YELLOW}Uso:${RESET}"
             echo -e "  bytebabe azure setup ${CYBER_GRAY}[--login] <organização|URL> [projeto]${RESET}"
@@ -101,27 +101,7 @@ azure_command_help() {
             echo -e "$foot"
             ;;
         pr)
-            echo -e "${CYBER_YELLOW}Cria um pull request da branch atual para a base indicada.${RESET}"
-            echo ""
-            echo -e "${CYBER_YELLOW}Uso:${RESET}"
-            echo -e "  bytebabe azure pr ${CYBER_BOLD}<título>${RESET} ${CYBER_GRAY}[base]${RESET}"
-            echo ""
-            echo -e "${CYBER_YELLOW}Argumentos:${RESET}"
-            echo -e "  ${CYBER_GREEN}título${RESET}   Título do PR (obrigatório)"
-            echo -e "  ${CYBER_GREEN}base${RESET}     Branch de destino; sem ela, usa main ou master (nessa ordem)"
-            echo ""
-            echo -e "${CYBER_YELLOW}Como funciona:${RESET}"
-            echo -e "  Origem é a branch atual do repositório Git local"
-            echo -e "  Descrição é montada com os commits entre a base e o HEAD (${CYBER_GREEN}origin/base..HEAD${RESET})"
-            echo -e "  Cria via ${CYBER_GREEN}az repos pr create${RESET} e exibe ID, título e status em tabela"
-            echo ""
-            echo -e "${CYBER_YELLOW}Exemplos:${RESET}"
-            -e "  ${CYBER_GREEN}bytebabe azure pr \"Minha alteração\"${RESET}"
-            echo -e "  ${CYBER_GREEN}bytebabe azure pr \"Minha alteração\" develop${RESET}"
-            echo ""
-            echo -e "  ${CYBER_RED}Precisa de repositório Git, az com a extensão azure-devops e login válido.${RESET}"
-            echo ""
-            echo -e "$foot"
+            az_pr_help
             ;;
         prs|pr-list|search-pr|pr-search|find-pr)
             echo -e "${CYBER_YELLOW}Lista, pesquisa, filtra e agrupa os pull requests do repositório atual.${RESET}"
@@ -219,7 +199,7 @@ azure_command_help() {
             echo -e "  bytebabe azure merge ${CYBER_GRAY}[id] [merge|squash]${RESET}"
             echo ""
             echo -e "${CYBER_YELLOW}Argumentos:${RESET}"
-            echo -e "  ${CYBER_GREEN}id${RESET}       Número do PR; sem ele, procura o PR ativo da branch atual"
+            echo -e "  ${CYBER_GREEN}id${RESET}       Número do PR; sem ele, usa o PR ativo do azure.json ou procura o PR ativo da branch atual"
             echo -e "  ${CYBER_GREEN}método${RESET}   ${CYBER_GREEN}merge${RESET} (padrão) ou ${CYBER_GREEN}squash${RESET}; outro valor é rejeitado"
             echo ""
             echo -e "${CYBER_YELLOW}Como funciona:${RESET}"
@@ -234,6 +214,13 @@ azure_command_help() {
             echo ""
             echo -e "$foot"
             ;;
+        projeto|repositorio|pr-local|pull-request)
+            az_config_help
+            ;;
+        config|cfg|c)
+            az_config_help
+            ;;
+
         project)
             echo -e "${CYBER_YELLOW}Grupo completo do az devops project: criar, consultar, listar, atualizar e excluir.${RESET}"
             echo ""
@@ -285,6 +272,12 @@ azure_command_help() {
             echo -e "  ${CYBER_GREEN}bytebabe azure pr-manage update --id 20 --status abandoned${RESET}"
             echo ""
             echo -e "$foot"
+            ;;
+        pipe-repo|pipeline-repo|run-repo|pipeline-run-repo|pipelines|pipes|pipeline-list|pipe-list)
+            az_pipelines_help
+            ;;
+        runs|pipeline-runs|pipe-runs|pipes-runs)
+            az_pipelines_help
             ;;
         pipeline)
             echo -e "${CYBER_YELLOW}Grupo completo do az pipelines: criar, executar e inspecionar pipelines.${RESET}"
@@ -400,7 +393,7 @@ main() {
         pr)
             show_azure_header
             _azure_banner "INICIANDO PROTOCOLO DE FUSÃO DE REALIDADES..."
-            az_pr "$@"
+            az_pr_crud "$@"
             ;;
         prs|pr-list|search-pr|pr-search|find-pr)
             show_azure_header
@@ -426,6 +419,46 @@ main() {
             show_azure_header
             _azure_banner "FUNDINDO REALIDADES NA LINHA TEMPORAL PRINCIPAL..."
             az_merge "$@"
+            ;;
+        projeto)
+            show_azure_header
+            _azure_banner "GERENCIANDO PROJETO ATIVO..."
+            az_config project "$@"
+            ;;
+        repositorio)
+            show_azure_header
+            _azure_banner "GERENCIANDO REPOSITÓRIO ATIVO..."
+            az_config repo "$@"
+            ;;
+        pr-local|pull-request)
+            show_azure_header
+            _azure_banner "GERENCIANDO PR ATIVO..."
+            az_config pr "$@"
+            ;;
+        config|cfg|c)
+            show_azure_header
+            _azure_banner "GERENCIANDO CONFIG LOCAL DO AZURE..."
+            az_config "$@"
+            ;;
+        pipe-repo|pipeline-repo)
+            show_azure_header
+            _azure_banner "MAPEANDO TUBULAÇÕES DO REPOSITÓRIO ATIVO..."
+            az_pipelines --repo "$@"
+            ;;
+        run-repo|pipeline-run-repo)
+            show_azure_header
+            _azure_banner "RASTREANDO EXECUÇÕES DO REPOSITÓRIO ATIVO..."
+            az_pipeline_runs --repo "$@"
+            ;;
+        pipelines|pipes|pipeline-list|pipe-list)
+            show_azure_header
+            _azure_banner "MAPEANDO TUBULAÇÕES DA MEGACORP..."
+            az_pipelines "$@"
+            ;;
+        runs|pipeline-runs|pipe-runs|pipes-runs)
+            show_azure_header
+            _azure_banner "RASTREANDO EXECUÇÕES TEMPORAIS..."
+            az_pipeline_runs "$@"
             ;;
         project|repo|pr-manage|pipeline|boards|artifacts|devops|cli)
             az_operations "$cmd" "$@"
