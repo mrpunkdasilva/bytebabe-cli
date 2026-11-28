@@ -413,20 +413,67 @@ bytebabe agent remove
 ```
 
 ### 🔌 MCP Server
-See [`mcp/README.md`](mcp/README.md) for full client setup. Quick start:
+
+A [Model Context Protocol](https://modelcontextprotocol.io/) server lets AI
+assistants call the CLI directly over stdio. It exposes one `bytebabe_<module>`
+tool per command (plus `bytebabe_run` for canonical names and aliases) and the
+`bytebabe://modules` resource with the command catalog.
+
+Install the server dependencies (Node.js 18+) and check the setup:
 
 ```bash
 cd mcp && npm install && npm test
-
-# check the server prerequisites
 bytebabe mcp status
-
-# point your MCP client at the stdio entrypoint
-node /path/to/bytebabe/mcp/src/index.js
 ```
 
-Example tool call: `bytebabe_flux` with
-`{"args": ["get", "https://api.github.com/zen"], "timeoutMs": 20000}`.
+Point your MCP client at the stdio entrypoint. For opencode (v2):
+
+```jsonc title="opencode.json"
+{
+  "$schema": "opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "bytebabe": {
+        "type": "local",
+        "command": ["node", "/path/to/bytebabe/mcp/src/index.js"],
+        "cwd": "."
+      }
+    }
+  }
+}
+```
+
+For Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "bytebabe": {
+      "command": "node",
+      "args": ["/path/to/bytebabe/mcp/src/index.js"]
+    }
+  }
+}
+```
+
+Every tool accepts `args` (string array), plus optional `cwd`, `stdin` and
+`timeoutMs` (1000–120000 ms). Example call:
+
+```json
+{
+  "name": "bytebabe_flux",
+  "arguments": {
+    "args": ["get", "https://api.github.com/zen"],
+    "timeoutMs": 20000
+  }
+}
+```
+
+Commands are allowlisted and spawned without a shell; `stdin` is closed by
+default so interactive confirmations cancel safely. Output is capped at 512 KiB
+with ANSI codes stripped, and destructive commands still require the usual
+confirmation inside the CLI. See [`mcp/README.md`](mcp/README.md) for the full
+tool list and client options.
 
 ### 📊 Code Quality (SonarQube)
 Credentials are required for every query: run `bytebabe sonar login` once
@@ -578,6 +625,7 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## 💬 Support
 
 - 📐 [Product & Module Specs](spec/README.md)
+- 🔌 [MCP Server Guide](mcp/README.md)
 - 🐛 [Issues](https://github.com/mrpunkdasilva/bytebabe-cli/issues)
 - 💡 [Discussions](https://github.com/mrpunkdasilva/bytebabe-cli/discussions)
 
