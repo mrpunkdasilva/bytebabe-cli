@@ -127,6 +127,9 @@ show_help() {
     echo -e "    ${CYBER_GRAY}└─ init/update${RESET}  Instala e atualiza o pack"
     echo -e "    ${CYBER_GRAY}└─ status${RESET}       Verifica a instalação"
     echo -e "    ${CYBER_GRAY}└─ remove${RESET}       Remove o pack"
+    echo -e "  ${CYBER_GREEN}mcp${RESET}           Servidor MCP da CLI (stdio) para clients de IA"
+    echo -e "    ${CYBER_GRAY}└─ status${RESET}       Verifica Node.js, dependências e entrypoint"
+    echo -e "    ${CYBER_GRAY}└─ help${RESET}         Mostra o comando de configuração do client"
     echo -e ""
     echo -e "${CYBER_YELLOW}⚡ ${CYBER_BLUE}INFRASTRUCTURE:${RESET}"
     echo -e "  ${CYBER_GREEN}servers${RESET}       Gerenciamento de servidores"
@@ -251,6 +254,9 @@ case "$1" in
         ;;
     agent)
         run_command "${BASE_DIR}/commands/agent/main.sh" main "${@:2}"
+        ;;
+    mcp)
+        run_command "${BASE_DIR}/commands/mcp/main.sh" main "${@:2}"
         ;;
     flux)
         run_command "${BASE_DIR}/commands/flux/main.sh" main "${@:2}"

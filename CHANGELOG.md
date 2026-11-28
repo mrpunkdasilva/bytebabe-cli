@@ -6,6 +6,8 @@ All notable changes to ByteBabe CLI will be documented in this cyberpunk-styled 
 
 ## Latest Changes
 
+## [Unreleased]
+
 ### Added
 - `bytebabe azure setup/login <org>` também salva organização e projeto em `~/.config/bytebabe/azure.json` (JSON 600, escrita atômica; respeita o schema multi-organização com `activeOrganization`/`organizations[]`), mantendo os defaults do `az devops configure`
 - `bytebabe azure config`: CRUD local legível de projetos (`projeto`), repositórios (`repositorio`) e PRs (`pr`) no `azure.json` — `listar`/`adicionar`/`remover`/`usar`/`atual` (alias antigos `p`/`r`/`l`/`a`/`d`/`u`/`c` mantidos), `--org <organização>` e `--repo <repositório>` para o escopo dos PRs; opera apenas no arquivo local, sem chamar o `az`
@@ -16,6 +18,10 @@ All notable changes to ByteBabe CLI will be documented in this cyberpunk-styled 
 - `bytebabe az pipe-repo` / `az run-repo` (ou `--repo` sem valor) filtra pipelines/execuções pelo repositório ativo do `azure.json`; `--repo outro-repo` aceita outro repositório
 - `bytebabe azure runs` (aliases `pipeline-runs`, `pipe-runs`, `pipes-runs`) lista execuções recentes com `--top`, `--status`, `--result`, `--branch` e filtro por pipeline
 - `branches`, `tags`, `projects`, `prs` e `pr` agora usam organization/project/repository ativos do `azure.json` quando não informados; argumentos explícitos continuam tendo prioridade
+- Servidor MCP do ByteBabe em `mcp/` (Node.js + `@modelcontextprotocol/sdk`, transporte stdio): uma ferramenta `bytebabe_<modulo>` para cada módulo da CLI, `bytebabe_run` para nomes canônicos/aliases e o recurso `bytebabe://modules` com o catálogo de comandos
+- Execução segura dos módulos com `spawn` sem shell, allowlist de comandos, `stdin` fechado por padrão, timeout configurável (1–120s), limite de 512 KiB e remoção de ANSI
+- Comando `bytebabe mcp` com `status` (Node.js, entrypoint e dependências) e `help`, refletido no help global
+- Spec `spec/modules/mcp.md`, documentação em `mcp/README.md`, cenário BDD e testes de integração com client MCP real (`npm test` em `mcp/`)
 
 ### Fixed
 - `branches`/`tags` voltaram a renderizar refs quando o `az` retorna uma lista diretamente (o parser só aceitava `{value: [...]}` e descartava os dados em silêncio)

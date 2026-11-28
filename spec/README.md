@@ -25,6 +25,7 @@ Esta pasta é a fonte de verdade para produto, arquitetura, comportamento e muda
 | Docker volumes | `1.4.0` | Planejado |
 | Azure | `1.6.0` | Beta |
 | Sonar | `1.0.0` | Beta (consultas + gestão de projetos/PRs) |
+| MCP | `1.7.0` | Beta (stdio, todos os módulos da CLI) |
 
 ## Fluxo de trabalho
 

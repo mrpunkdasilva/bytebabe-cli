@@ -10,6 +10,7 @@
     "lib/",
     "commands/",
     "scripts/",
+    "mcp/",
     "install.sh"
   ],
   "keywords": [

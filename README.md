@@ -101,6 +101,12 @@ ByteBabe is a modular CLI toolkit that brings cyberpunk aesthetics to your devel
 - Regenerate / status / remove subcommands keep the pack in sync with the CLI
 - Generated files live only inside `.bytebabe/`
 
+### 🔌 MCP Server
+- Exposes every CLI module to AI assistants through the Model Context Protocol (stdio)
+- One `bytebabe_<module>` tool per command plus `bytebabe_run` for aliases
+- Allowlisted commands, `spawn` without shell, timeouts and capped output
+- Catalog available as the `bytebabe://modules` MCP resource
+
 ### 📊 Code Quality (Sonar Module)
 - Quality dashboard: gate status, coverage, duplication and open issues
 - Issue list with rule explanations translated to the terminal
@@ -117,6 +123,7 @@ ByteBabe is a modular CLI toolkit that brings cyberpunk aesthetics to your devel
 - 🌐 curl or wget (required when installing from the release)
 - 🔑 `sudo` (the installer copies files to `/opt` and creates a symlink in `/usr/local/bin`)
 - 🐳 Docker (optional; can also be installed later with `bytebabe devtools docker`)
+- 🟢 Node.js 18+ (optional; required only by the MCP server)
 
 ### Quick Install (release v1.6.0)
 ```bash
@@ -405,6 +412,22 @@ bytebabe agent status
 bytebabe agent remove
 ```
 
+### 🔌 MCP Server
+See [`mcp/README.md`](mcp/README.md) for full client setup. Quick start:
+
+```bash
+cd mcp && npm install && npm test
+
+# check the server prerequisites
+bytebabe mcp status
+
+# point your MCP client at the stdio entrypoint
+node /path/to/bytebabe/mcp/src/index.js
+```
+
+Example tool call: `bytebabe_flux` with
+`{"args": ["get", "https://api.github.com/zen"], "timeoutMs": 20000}`.
+
 ### 📊 Code Quality (SonarQube)
 Credentials are required for every query: run `bytebabe sonar login` once
 (interactive, token validated and saved with `600` in
@@ -512,6 +535,7 @@ bytebabe --version
 | `servers` | Server management | `up`, `down`, `status`, `setup` |
 | `azure` | Azure DevOps operations | `setup`, `pr`, `prs`, `merge`, `projects`, `branches`, `tags` |
 | `agent` | AI knowledge pack | `init`, `update`, `status`, `remove` |
+| `mcp` | MCP server for AI clients | `status`, `help`; tools `bytebabe_<modulo>` and `bytebabe_run` |
 | `sonar` | SonarQube quality queries | `login`, `issues`, `show`, `rule`, `rules`, `metrics`, `gate`, `hotspots` |
 | `init` | Environment setup | Complete development environment |
 | `edit` | Text editor | Simple file editing |

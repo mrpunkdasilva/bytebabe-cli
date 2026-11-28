@@ -7,3 +7,6 @@
 out
 gen
 
+# Node.js (servidor MCP)
+node_modules/
+

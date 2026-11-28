@@ -1,0 +1,32 @@
+{
+  "name": "bytebabe-mcp",
+  "version": "1.7.0",
+  "description": "MCP server that exposes the ByteBabe CLI to AI assistants",
+  "type": "module",
+  "bin": {
+    "bytebabe-mcp": "src/index.js"
+  },
+  "main": "src/index.js",
+  "files": [
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "mcp",
+    "bytebabe",
+    "cli",
+    "model-context-protocol"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.24.1"
+  }
+}
