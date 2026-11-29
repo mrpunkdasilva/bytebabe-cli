@@ -25,19 +25,19 @@ Or with `wget`:
 wget -qO- https://raw.githubusercontent.com/mrpunkdasilva/bytebabe-cli/main/install.sh | bash
 ```
 
-The script downloads the `bytebabe-1.6.0.tar.gz` asset from the [GitHub release](https://github.com/mrpunkdasilva/bytebabe-cli/releases) and installs it.
+The script downloads the `bytebabe-1.7.0.tar.gz` asset from the [GitHub release](https://github.com/mrpunkdasilva/bytebabe-cli/releases) and installs it.
 
 ### Option 2: Release tarball
 
 If you prefer to inspect the package before running anything:
 
 ```bash
-curl -fsSL https://github.com/mrpunkdasilva/bytebabe-cli/releases/download/v1.6.0/bytebabe-1.6.0.tar.gz -o /tmp/bytebabe.tar.gz
+curl -fsSL https://github.com/mrpunkdasilva/bytebabe-cli/releases/download/v1.7.0/bytebabe-1.7.0.tar.gz -o /tmp/bytebabe.tar.gz
 
 mkdir -p /tmp/bytebabe
 tar -xzf /tmp/bytebabe.tar.gz -C /tmp/bytebabe
 
-cd /tmp/bytebabe/bytebabe-1.6.0
+cd /tmp/bytebabe/bytebabe-1.7.0
 ./install.sh
 ```
 

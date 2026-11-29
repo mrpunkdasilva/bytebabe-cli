@@ -1,37 +1,20 @@
 # Web Servers
 
-O módulo de servidores web do ByteBabe permite gerenciar instâncias Docker do Apache e Nginx de forma simplificada.
+Manage Apache and Nginx server instances through ByteBabe.
 
-## Configuração Padrão
-
-- Apache: porta 8080
-- Nginx: porta 8081
-- SSL: porta 4430
-
-## Comandos Básicos
+## Commands
 
 ```bash
-# Configuração inicial
-bytebabe servers setup
-
-# Iniciar servidores
-bytebabe servers up [apache|nginx]
-
-# Parar servidores
-bytebabe servers down [apache|nginx]
-
-# Ver status
+bytebabe servers setup                  # alias: init
+bytebabe servers up                     # alias: start
+bytebabe servers up nginx
+bytebabe servers down                   # alias: stop
+bytebabe servers down nginx
 bytebabe servers status
+bytebabe servers status nginx
 ```
 
-## Estrutura de Diretórios
+Default ports: Apache `8080`, Nginx `8081`, SSL `4430`.
 
-```
-docker/
-├── apache/
-│   └── index.html
-├── nginx/
-│   ├── nginx.conf
-│   └── index.html
-└── ssl/
-```
+See [Apache Server](apache-server.md), [Nginx Server](nginx-server.md) and
+[Docker Integration](docker-integration.md) for details.

@@ -1,76 +1,57 @@
 # Development Tools
 
-> Batteries for your terminal, browsers, databases and APIs — installed with cyberpunk flair.
+Install terminal tools, database GUIs, browsers and API utilities.
 
-## Command Matrix
+## Groups
 
-| Command | Aliases | What it installs |
-|---------|---------|------------------|
-| `bytebabe devtools terminal` | `term`, `t` | Zsh, Oh My Zsh, Spaceship Prompt, Atuin, Zsh plugins |
-| `bytebabe devtools database` | `db`, `d` | TablePlus, DBeaver, MongoDB Compass, pgAdmin, MySQL Workbench |
-| `bytebabe devtools browser` | `bwsr`, `b` | Google Chrome, Firefox, Brave, Microsoft Edge, Vivaldi |
-| `bytebabe devtools api` | `api-tools`, `a` | curl, httpie, jq, yq, grpcurl, websocat plus docs and proxy/debug tools |
-| `bytebabe devtools docker` | `install-docker` | Docker itself (asks for confirmation, requires sudo) |
-| `bytebabe devtools help` | `h` | Module help screen |
+| Command | Aliases | Installs |
+|---|---|---|
+| `bytebabe devtools terminal` | `term`, `t` | Zsh, Oh My Zsh, Spaceship, Atuin, plugins |
+| `bytebabe devtools database` | `db`, `d` | TablePlus, DBeaver, Compass, pgAdmin, MySQL Workbench |
+| `bytebabe devtools browser` | `bwsr`, `b` | Chrome, Firefox, Brave, Edge, Vivaldi |
+| `bytebabe devtools api` | `api-tools`, `a` | curl, httpie, jq, yq, grpcurl, websocat |
+| `bytebabe devtools docker` | `install-docker` | Docker (confirmation + sudo) |
+| `bytebabe devtools help` | `h` | Module help |
 
-Run `bytebabe devtools` with no arguments to open the interactive cyberpunk menu.
+Run `bytebabe devtools` with no arguments to open the interactive menu.
 
-### Terminal Tools
-- Zsh + Oh My Zsh
-- Spaceship Prompt
-- Atuin (shell history)
-
-<!-- PLANNED: more plugin tooling, see `bytebabe devtools t all` list -->
-
-### Database Tools
-- TablePlus
-- DBeaver
-- MongoDB Compass
-- pgAdmin
-- MySQL Workbench
-
-### API Tools
-- Test tools (curl, httpie, jq, yq, grpcurl, websocat)
-
-<!-- PLANNED: documentation tooling (OpenAPI/Spectral), proxy/debug (mitmproxy, ngrok) and GUI clients are selectable in the interactive menu when their installers land -->
-
-### Browser Tools
-- Google Chrome
-- Firefox
-- Brave
-- Microsoft Edge
-- Vivaldi
-
-## Usage
+## Terminal tools
 
 ```bash
-# Interactive mode
-bytebabe devtools
-
-# Direct installation
-bytebabe devtools [category] [tool]
-
-# Examples:
-bytebabe devtools terminal all      # Installs every terminal tool
-bytebabe devtools database dbeaver  # Installs only DBeaver
-bytebabe devtools api --test        # Installs API test tools
-
-# Aliases
-bytebabe devtools t all             # Same as "terminal all"
-bytebabe devtools d dbeaver         # Same as "database dbeaver"
-bytebabe devtools b chrome          # Same as "browser chrome"
-bytebabe devtools a --test          # Same as "api --test"
-
-# Global aliases
-bytebabe dev                        # Same as "devtools"
-bytebabe dt                         # Same as "devtools terminal"
-bytebabe term                       # Same as "devtools terminal"
-bytebabe atuin                      # Same as "devtools terminal atuin"
+bytebabe devtools terminal zsh          # alias: z
+bytebabe devtools terminal ohmyzsh      # aliases: omz, oh-my-zsh
+bytebabe devtools terminal spaceship    # aliases: sp, space
+bytebabe devtools terminal atuin        # aliases: altuin, at
+bytebabe devtools terminal plugins      # alias: p
+bytebabe devtools terminal all          # alias: a
+bytebabe devtools terminal help
 ```
 
-## Features
+## Database GUIs
 
-- Automated installation pipelines
-- Package manager detection (apt, dnf/yum, pacman, plus zypper and apk fallbacks)
-- Pre-tuned configuration for each tool
-- Interactive cyberpunk interface with ASCII headers and neon dividers
+```bash
+bytebabe devtools database tableplus
+bytebabe devtools database dbeaver
+bytebabe devtools database compass
+bytebabe devtools database pgadmin
+bytebabe devtools database mysql
+bytebabe devtools database all
+bytebabe devtools database list
+```
+
+## Browsers and API tools
+
+```bash
+bytebabe devtools browser chrome|firefox|brave|edge|vivaldi|all|list
+bytebabe devtools api --test
+bytebabe devtools api --docs all
+bytebabe devtools api --proxy
+bytebabe devtools api --gui
+```
+
+## Global aliases
+
+```bash
+bytebabe dt at
+bytebabe atuin
+```

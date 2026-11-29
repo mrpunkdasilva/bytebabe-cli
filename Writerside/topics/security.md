@@ -97,5 +97,5 @@ Content from the old standalone pages was merged here and into [Security Best Pr
 ## Getting Help
 
 - [Support](support.md)
-- [GitHub Issues](https://github.com/mrpunkdasilva/bytebabe/issues)
+- [GitHub Issues](https://github.com/mrpunkdasilva/bytebabe-cli/issues)
 - [Troubleshooting](troubleshooting.md)

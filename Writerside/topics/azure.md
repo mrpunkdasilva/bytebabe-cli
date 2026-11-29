@@ -105,14 +105,37 @@ bytebabe az login --pat https://dev.azure.com/minha-org   # PAT (token never ech
 | `merge [id] [merge\|squash]` | — | Complete a PR; without an ID, finds the PR for the current branch |
 | `pr-manage` | — | Passthrough: show/update/vote/add reviewers/abandon PRs |
 | `projects [org]` | `proj` | List remote projects in a compact table |
-| `config project <action>` | `cfg`, `c`, `p` | Local CRUD in `azure.json`: `l`, `a`, `d`, `u`, `c` (or long forms); `--org <name>` supported |
-| `config repo <action>` | `cfg`, `c`, `r` | Same local CRUD for repositories (`repositories[]`/`repository` in `azure.json`) |
+| `config projeto <action>` | `projeto`, `cfg`, `c`, `p` | Local CRUD in `azure.json`: `l`, `a`, `d`, `u`, `c` (or long forms); `--org <name>` supported |
+| `config repositorio <action>` | `repositorio`, `cfg`, `c`, `r` | Same local CRUD for repositories (`repositories[]`/`repository` in `azure.json`) |
+| `config pr <action>` | `pr-local`, `pull-request` | Local active-PR tracking (`listar`, `adicionar`, `usar`, `remover`) |
 | `project` | `repo`, `pipeline`, `boards`, `artifacts`, `devops`, `cli` | Passthrough to the matching `az` group with table render |
 | `branches <repo>` | `br`, `refs` | List branches sorted, compact and paginated |
 | `tags <repo>` | `tag` | List tags sorted, compact and paginated |
 | `help` | `--help`, `-h` | Module command center |
 
-Invoke it with any of the top-level module names: `bytebabe azure`, `bytebabe ado`, `bytebabe az`, `bytebabe azdo` (and minor variants like `azuredevops`).
+Invoke it with any of the 12 top-level names:
+
+```text
+azure  ado  az  azdo  azuredevops  azdevops  azuredev  azdev
+azuredevop  azdevop  azuredevopshelp  azdevopshelp
+```
+
+Pipeline and run views have short aliases too:
+
+| Command | Aliases |
+|---------|---------|
+| `az pipes` | `pipeline-list`, `pipe-list` |
+| `az pipe-repo` | — (`--repo` also works with `pipes`) |
+| `az runs` | `pipe-runs` |
+| `az run-repo` | — |
+
+```bash
+bytebabe az pipes
+bytebabe az pipe-list jenkins
+bytebabe az pipe-repo outro-repo
+bytebabe az runs --top 20 --result failed
+bytebabe az run-repo outro-repo --top 20
+```
 
 ### prs options (via `bytebabe az prs --help`)
 

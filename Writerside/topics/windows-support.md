@@ -35,4 +35,4 @@ Por enquanto, recomendamos fortemente o uso do WSL2 para a melhor experiência p
 
 - Consulte nossa [documentação de instalação](installation.md)
 - Veja o guia de [troubleshooting](troubleshooting.md)
-- Reporte problemas no [GitHub](https://github.com/mrpunkdasilva/bytebabe/issues)
+- Reporte problemas no [GitHub](https://github.com/mrpunkdasilva/bytebabe-cli/issues)

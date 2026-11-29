@@ -4,7 +4,7 @@
 
 ### Sistema
 - Linux/macOS
-- Bash 4+
+- Bash 5+
 - Git
 - curl ou wget
 
@@ -28,8 +28,8 @@ brew install git curl wget shellcheck
 ### 2. Projeto Setup
 ```bash
 # Clone o repositório
-git clone https://github.com/mrpunkdasilva/bytebabe.git
-cd bytebabe
+git clone https://github.com/mrpunkdasilva/bytebabe-cli.git
+cd bytebabe-cli
 
 # Dê permissão de execução
 chmod +x bin/bytebabe
@@ -55,8 +55,10 @@ chmod +x bin/bytebabe
 # Verificar um arquivo
 shellcheck bin/bytebabe
 
-# Verificar todos os scripts
-find . -type f -name "*.sh" -exec shellcheck {} \;
+# Verificar todos os scripts do runtime
+bash -n bin/bytebabe install.sh
+find commands lib -type f -name '*.sh' -print0 | xargs -0 -n1 bash -n
+git diff --check
 ```
 
 ## IDEs e Editores

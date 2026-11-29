@@ -1,51 +1,31 @@
 # Database Module
 
-> "Gerenciamento de bancos de dados com estilo cyberpunk"
+Database environment setup and lifecycle. Saved connections are handled by
+[DataVision](datavision.md).
 
-## Visão Geral
-
-O módulo Database do ByteBabe oferece uma interface unificada para gerenciar diferentes bancos de dados através de containers Docker, com suporte a operações comuns e monitoramento.
-
-## Comandos Principais
+## Commands
 
 ```bash
-# Configuração inicial
 bytebabe db setup
-
-# Iniciar banco específico
-bytebabe db start mysql
-
-# Parar todos os bancos
-bytebabe db stop
-
-# Ver status
+bytebabe db install postgres
+bytebabe db start postgres             # alias: up
+bytebabe db stop postgres              # alias: down
 bytebabe db status
-
-# Acompanhar logs
-bytebabe db log mongodb
+bytebabe db log
 ```
 
-## Recursos Principais
+## DataVision shortcuts
 
-- Suporte a múltiplos bancos de dados
-- Backup e restore automatizados
-- Ferramentas de migração integradas
-- Monitoramento em tempo real
-- Interface visual para gestão
+```bash
+bytebabe datavision connect my_database
+bytebabe datavision list
+bytebabe dv list
+```
 
-## Subcomandos
+## Removed draft commands
 
-| Comando | Descrição |
-|---------|-----------|
-| `setup` | Configuração inicial |
-| `start` | Inicia banco(s) |
-| `stop` | Para banco(s) |
-| `status` | Mostra status atual |
-| `log` | Exibe logs |
-
-## Próximos Passos
-
-- [📚 Bancos Suportados](supported-databases.md)
-- [💾 Backup e Restore](backup-restore.md)
-- [🔄 Ferramentas de Migração](migration-tools.md)
-- [📊 Monitoramento](database-monitoring.md)
+Older drafts mentioned `db backup`, `db restore`, `db migrate` and
+`db monitor`. Those commands are **not**
+available in this release. Backup/restore happens inside a DataVision
+interactive session, and monitoring uses `bytebabe prime log monitor` plus
+`bytebabe prime stats`.

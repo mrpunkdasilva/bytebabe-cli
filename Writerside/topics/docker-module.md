@@ -1,39 +1,66 @@
 # Docker Module
 
-> "Onde Poseidon encontra o cyberpunk para domar seus containers"
+Container, image, volume and Compose management.
 
-## Visão Geral
+## Containers
 
-O módulo Docker do ByteBabe oferece uma interface cyberpunk para gerenciar todos os aspectos do Docker, desde containers individuais até complexos stacks de serviços.
-
-## Estilos de Comando
-
-### Estilo Verboso (Explícito)
 ```bash
-bytebabe docker containers list --all
-bytebabe docker images pull nginx
-```
+bytebabe docker containers              # interactive menu
+bytebabe docker containers ls -a        # aliases: containers list -a
+bytebabe docker containers running      # alias: ps
+bytebabe docker containers start <name>
+bytebabe docker containers stop <name>
+bytebabe docker containers restart <name>
+bytebabe docker containers rm <name>    # alias: remove
+bytebabe docker containers logs <name>
+bytebabe docker containers inspect <name>
+bytebabe docker containers shell <name> # alias: exec
+bytebabe docker containers stats
+bytebabe docker containers create
+bytebabe docker containers help
 
-### Estilo Curto (Cyberpunk)
-```bash
 bytebabe docker c ls -a
-bytebabe docker i p nginx
 ```
 
-## Subcomandos
+## Images and volumes
 
-| Comando | Alias | Descrição | Modo Cyberpunk |
-|---------|-------|-----------|----------------|
-| `containers` | `c` | Gerencia containers | Container Commander 🎮 |
-| `images` | `i` | Controla imagens | Image Harbor 🏴‍☠️ |
-| `volumes` | `v` | Administra volumes | Volume Bay 💾 |
-| `compose` | `co` | Orquestra serviços | Compose Captain 🎭 |
-| `stats` | `st` | Monitora recursos | System Watcher 📊 |
+```bash
+bytebabe docker i --list
+bytebabe docker i --prune
+bytebabe docker volumes list
+bytebabe docker volumes create
+bytebabe docker volumes inspect
+bytebabe docker volumes rm
+bytebabe docker volumes prune
+```
 
-## Navegação
+## Compose
 
-- [Container Management](container-management.md)
-- [Image Management](image-management.md)
-- [Volume Management](volume-management.md)
-- [Compose Operations](compose-operations.md)
-- [Docker Monitoring](docker-monitoring.md)
+```bash
+bytebabe docker compose up
+bytebabe docker compose down
+bytebabe docker compose restart
+bytebabe docker compose restart-hard
+bytebabe docker compose logs
+bytebabe docker compose build
+bytebabe docker compose ps
+bytebabe docker compose exec
+bytebabe docker compose status
+bytebabe docker compose shell
+bytebabe docker compose clean
+bytebabe docker compose prune
+bytebabe docker compose ip
+bytebabe docker compose stats
+bytebabe docker compose validate
+```
+
+## Utilities
+
+```bash
+bytebabe docker clean
+bytebabe docker stats
+bytebabe docker help
+```
+
+> Top-level `docker ps` and `docker network ...` are not commands in this
+> release. Use `containers running` and `prime network`.

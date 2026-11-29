@@ -1,94 +1,35 @@
-# Flux - Terminal API Studio
+# Flux Module
 
-> Em desenvolvimento 🚧
+A terminal API studio: HTTP requests plus a local JSON test server.
 
-> "Seu estúdio de APIs direto no terminal. Simples. Poderoso. Cyberpunk."
-
-## Visão Geral
-
-Flux é um estúdio de APIs completo em interface terminal, combinando a velocidade da CLI com a intuitividade de ferramentas GUI como Insomnia e Postman.
-
-## Quick Start
+## Test server
 
 ```bash
-# Iniciar interface Flux
-bytebabe flux
-
-# Modo rápido com último workspace
-bytebabe flux quick
-
-# Abrir workspace específico
-bytebabe flux open my-api
+bytebabe flux server          # default port 3000
+bytebabe flux server 8080
 ```
 
-## Interface Principal
+## Requests
 
-```ascii
-┌─ 🌊 FLUX API STUDIO ──────────────────────────┐
-│ [1] Collections  [2] Environment  [3] Console  │
-├────────────────────────────────────────────────┤
-│ GET  https://api.example.com/users            │
-│ Headers                                       │
-│ Authorization: Bearer {{token}}               │
-│                                              │
-│ Body                                         │
-│ {                                            │
-│   "name": "{{user.name}}"                    │
-│ }                                            │
-├────────────────────────────────────────────────┤
-│ Response: 200 OK (45ms)                       │
-└────────────────────────────────────────────────┘
+URLs must include `http://` or `https://`.
+
+```bash
+bytebabe flux get https://api.github.com/zen
+bytebabe flux get https://api.example.com/users -q 'limit=10' -o users.json
+bytebabe flux post https://api.example.com/users -d '{"name":"John"}' --json
+bytebabe flux put https://api.example.com/users/1 -d '{"name":"Jane"}'
+bytebabe flux delete https://api.example.com/users/1 --force
+bytebabe flux get https://api.example.com/users -H 'Authorization: Bearer <token>' -i -v
+bytebabe flux get https://api.example.com/users --loading dots
 ```
 
-## Características Principais
+## History and help
 
-### 🗂️ Organização
-- Collections em árvore
-- Ambientes múltiplos
-- Variáveis globais/locais
-- Tags e favoritos
+```bash
+bytebabe flux history
+bytebabe flux help
+bytebabe flux get --help
+```
 
-### ⚡ Edição Rápida
-- Atalhos vim-style
-- Autocompleção inteligente
-- Syntax highlighting
-- Formatação automática
-
-### 🔄 Requests
-- REST/GraphQL/gRPC
-- WebSocket/SSE
-- Autenticação múltipla
-- Chain de requests
-
-### 🎨 Visual
-- Temas cyberpunk
-- Cores customizáveis
-- Layouts flexíveis
-- Modo compacto
-
-## Atalhos do Teclado
-
-| Atalho | Ação |
-|--------|------|
-| `Ctrl+S` | Salvar request |
-| `Ctrl+Space` | Autocompletar |
-| `Ctrl+Enter` | Enviar request |
-| `Ctrl+/` | Busca global |
-| `F5` | Recarregar |
-| `Esc` | Menu principal |
-
-## Modos de Visualização
-
-| Modo | Descrição | Atalho |
-|------|-----------|--------|
-| Split | Editor + Response | `F2` |
-| Editor | Apenas editor | `F3` |
-| Preview | Visualização | `F4` |
-| Console | Debug mode | `F5` |
-
-## Próximos Passos
-
-- [🧪 Testing](flux-testing.md)
-- [📚 Documentation](flux-docs.md)
-- [📊 Monitoring](flux-monitor.md)
-- [🔒 Security](flux-security.md)
+> The `flux quick` shortcut and bare-workspace flow from early drafts are not
+> part of v1.7.0.

@@ -5,7 +5,7 @@
 ### 1. Setup Inicial
 ```bash
 # Clone o repositório
-git clone https://github.com/mrpunkdasilva/bytebabe.git
+git clone https://github.com/mrpunkdasilva/bytebabe-cli.git
 
 # Entre no diretório
 cd bytebabe

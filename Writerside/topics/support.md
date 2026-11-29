@@ -1,71 +1,46 @@
 # Support
 
-## Canais de Suporte
+## Official channels
 
-### 🌟 Community Support
-- GitHub Issues
-- Discord Server
-- Stack Overflow
-- Reddit Community
-
-### 🎯 Official Support
-- Email Support
-- Premium Support
-- Enterprise Support
-- Training Sessions
+- [GitHub Issues](https://github.com/mrpunkdasilva/bytebabe-cli/issues) — bugs and feature requests
+- [Discussions](https://github.com/mrpunkdasilva/bytebabe-cli/discussions) — questions and ideas
 
 ## FAQ
 
-### Instalação
-Q: Como atualizar o ByteBabe?
+### How do I update ByteBabe?
+
+Re-run the installer:
+
 ```bash
-bytebabe self-update
+curl -fsSL https://raw.githubusercontent.com/mrpunkdasilva/bytebabe-cli/main/install.sh | bash
 ```
 
-### Configuração
-Q: Onde ficam os arquivos de config?
+There is no `self-update` command in v1.7.0.
+
+### Where are configs stored?
+
 ```bash
-~/.bytebabe/config/
+~/.config/bytebabe/azure.json
+~/.config/bytebabe/sonar.json
 ```
 
-### Troubleshooting
-Q: Como gerar relatório de diagnóstico?
+Both files are written with mode `600`.
+
+### How do I diagnose a problem?
+
+Use real module commands instead of the old draft `doctor` command:
+
 ```bash
-bytebabe doctor --report
+bytebabe --version
+bytebabe help
+bytebabe docker containers running
+bytebabe db status
+bytebabe prime log system
+bytebabe prime stats
 ```
 
-## Recursos
+See [Troubleshooting](troubleshooting.md).
 
-### 📚 Documentation
-- [Guia de Início](quick-start.md)
+## Contributing
 
-### 🎓 Learning
-- Video Tutorials
-- Code Examples
-- Use Cases
-- Workshops
-
-## Contribuindo
-
-### 🤝 Como Contribuir
-1. Fork o repositório
-2. Crie uma branch
-3. Faça suas alterações
-4. Envie um PR
-
-### 📝 Guidelines
-- Coding Standards
-- Documentation
-- Review Process
-
-## Contato
-
-### 📧 Email
-- support@bytebabe.dev
-- security@bytebabe.dev
-- feedback@bytebabe.dev
-
-### 💬 Social
-- Twitter: @ByteBabeCLI
-- Discord: ByteBabe Community
-- GitHub: ByteBabe
+See [Contributing](contributing.md).

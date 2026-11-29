@@ -57,10 +57,10 @@ source "$BASE_DIR/lib/utils.sh"
 #
 # Nome do Script: hello.sh
 # Descrição: Implementa o comando hello do ByteBabe
-# Uso: bytebabe hello [nome]
+# Uso: bytebabe hello
 #
 # Argumentos:
-#   $1 - Nome do usuário (opcional)
+#   Nenhum
 ```
 
 ## Boas Práticas

@@ -2,105 +2,112 @@
 
 ## Estrutura da Documentação
 
-### 1. Headers de Script
-```bash
+### Headers de script
+
+````bash
 #!/bin/bash
 #
 # ByteBabe - Terminal Tools
-# 
+#
 # Descrição:
-#   Implementa comandos para configuração do terminal
+#   Implementa o comando hello do ByteBabe
 #
 # Uso:
-#   bytebabe terminal [comando]
-#
-# Comandos:
-#   zsh       - Instala e configura Zsh
-#   ohmyzsh   - Instala Oh My Zsh
-#   all       - Instala tudo
-```
+#   bytebabe hello
+````
 
-### 2. Funções
-```bash
-# Instala e configura o Zsh
+### Funções
+
+````bash
+# Exibe a mensagem de boas-vindas
 #
 # Argumentos:
 #   Nenhum
 #
 # Retorna:
 #   0 se sucesso, 1 se erro
-install_zsh() {
-    echo "Instalando Zsh..."
+hello() {
+    echo "ByteBabe"
 }
-```
+````
 
 ## Markdown Guidelines
 
 ### Headers
-```markdown
+
+````markdown
 # Título Principal
 ## Seção Secundária
 ### Subseção
-```
+````
 
-### Code Blocks
-```markdown
-\```bash
-./bytebabe hello
-\```
-```
+### Blocos de código
 
-### Lists
-```markdown
+````markdown
+```bash
+./bin/bytebabe hello
+```
+````
+
+### Listas
+
+````markdown
 - Item 1
   - Subitem 1.1
   - Subitem 1.2
-- Item 2
-```
+````
 
 ## Exemplos {id="exemplos_1"}
 
-### 1. Documentação de Comando
-```markdown
+### Documentação de comando
+
+````markdown
 # Comando Hello
 
 Exibe uma mensagem de boas-vindas personalizada.
 
 ## Uso
+
 ```bash
-bytebabe hello [nome]
+bytebabe hello
 ```
 
 ## Argumentos
-- `nome`: Nome do usuário (opcional)
+
+- Nenhum
 
 ## Exemplos
 
 ```bash
 bytebabe hello
-bytebabe hello João
 ```
+````
 
-### 2. Documentação de Erro
+### Documentação de erro
 
+````markdown
 ## Mensagens de Erro
 
-- "Comando não encontrado": Verifique a instalação
-- "Permissão negada": Execute com sudo
+- "Comando não encontrado": verifique a instalação
+- "Permissão negada": execute com sudo
+````
 
 ## Best Practices
 
-### 1. Clareza
+### Clareza
+
 - Use linguagem simples
 - Forneça exemplos práticos
 - Documente casos de uso comuns
 
-### 2. Completude
+### Completude
+
 - Documente todos os comandos
 - Explique todas as opções
-- Liste mensagens de erro
+- Verifique exemplos contra o runtime
 
-### 3. Manutenção
+### Manutenção
+
 - Mantenha docs atualizadas
-- Verifique exemplos
-- Atualize screenshots
+- Atualize o `b.tree` quando criar tópicos
+- Rode `git diff --check` antes de commitar
