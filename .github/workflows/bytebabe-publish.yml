@@ -55,3 +55,4 @@ jobs:
           description: "New version published to NPM! 🎉"
           color: 0x58B9FF
           username: ByteBabe Bot
+          ack_no_webhook: true
