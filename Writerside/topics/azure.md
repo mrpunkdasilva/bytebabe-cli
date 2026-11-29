@@ -277,4 +277,4 @@ bytebabe az pr-manage reviewer add --help
 
 - `bytebabe azure help` / `bytebabe az --help` — module command center
 - `bytebabe az prs --help` — full PR search/filter reference
-- Procedures: [Git Workflows](git-workflows.md)
+- Procedures: [Git](git-module.md) and [Command Reference](command-reference.md)

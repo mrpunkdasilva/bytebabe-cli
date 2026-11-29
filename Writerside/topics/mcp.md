@@ -18,7 +18,7 @@ bytebabe mcp help
 
 For opencode (v2):
 
-```jsonc title="opencode.json"
+```json
 {
   "$schema": "opencode.ai/config.json",
   "mcp": {
