@@ -35,7 +35,7 @@ Expor todos os módulos da CLI ByteBabe como ferramentas MCP sobre stdio, permit
 ## Critérios de aceite
 
 - `tools/list` devolve uma ferramenta para cada módulo do `bin/bytebabe`, além de `bytebabe_run`.
-- `bytebabe_version` retorna `código 0` com `BYTEBABE CLI v1.7.0` e sem sequências ANSI.
+- `bytebabe_version` retorna `código 0` com `BYTEBABE CLI v1.8.0` e sem sequências ANSI.
 - `bytebabe_run` com `command: "pm"` executa o módulo `prime`; com `command: "git; echo pwned"` falha sem executar nada.
 - `bytebabe://modules` devolve JSON com os aliases `pm` e `ado`.
 - `bytebabe mcp status` reporta Node.js, entrypoint e dependências.
@@ -47,4 +47,4 @@ Expor todos os módulos da CLI ByteBabe como ferramentas MCP sobre stdio, permit
 
 ## Status
 
-`1.7.0` (não-release) - Beta.
+`1.8.0` (não-release) - Beta.

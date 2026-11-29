@@ -1,6 +1,6 @@
 # Quick Start
 
-This tour uses only commands that exist in v1.7.0.
+This tour uses only commands that exist in v1.8.0.
 
 ## 1. Environment check
 

@@ -1,6 +1,6 @@
 # Core Modules
 
-This is the published, source-verified module map for v1.7.0.
+This is the published, source-verified module map for v1.8.0.
 
 | Module | Command | Aliases | Topic |
 |---|---|---|---|

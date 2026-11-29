@@ -23,7 +23,7 @@ if [ $# -gt 0 ]; then
     fi
 fi
 
-VERSION="1.7.0"
+VERSION="1.8.0"
 
 # Show version information
 show_version() {

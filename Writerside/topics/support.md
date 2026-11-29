@@ -15,7 +15,7 @@ Re-run the installer:
 curl -fsSL https://raw.githubusercontent.com/mrpunkdasilva/bytebabe-cli/main/install.sh | bash
 ```
 
-There is no `self-update` command in v1.7.0.
+There is no `self-update` command in v1.8.0.
 
 ### Where are configs stored?
 

@@ -1,7 +1,7 @@
 # Getting Started
 
 ByteBabe is a Bash 5 CLI with a cyberpunk UI for day-to-day development,
-infrastructure and repository tasks. Version: **1.7.0**.
+infrastructure and repository tasks. Version: **1.8.0**.
 
 ## Prerequisites
 

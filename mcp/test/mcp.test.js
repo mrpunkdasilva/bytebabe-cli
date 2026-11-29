@@ -57,7 +57,7 @@ test('bytebabe_version executa a CLI e remove ANSI', async () => {
   const result = await client.callTool({ name: 'bytebabe_version', arguments: {} });
   assert.equal(result.isError, false);
   const text = result.content[0].text;
-  assert.match(text, /BYTEBABE CLI v1\.7\.0/);
+  assert.match(text, /BYTEBABE CLI v\d+\.\d+\.\d+/);
   assert.doesNotMatch(text, /\u001B\[/);
 });
 

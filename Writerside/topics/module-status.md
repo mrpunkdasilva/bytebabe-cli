@@ -1,6 +1,6 @@
 # Module Status
 
-All modules below are dispatched from `bin/bytebabe` in v1.7.0.
+All modules below are dispatched from `bin/bytebabe` in v1.8.0.
 
 | Module | Command | Aliases | Notes |
 |---|---|---|---|

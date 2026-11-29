@@ -8,6 +8,8 @@ All notable changes to ByteBabe CLI will be documented in this cyberpunk-styled 
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-11-28
+
 ### Added
 - `bytebabe azure setup/login <org>` também salva organização e projeto em `~/.config/bytebabe/azure.json` (JSON 600, escrita atômica; respeita o schema multi-organização com `activeOrganization`/`organizations[]`), mantendo os defaults do `az devops configure`
 - `bytebabe azure config`: CRUD local legível de projetos (`projeto`), repositórios (`repositorio`) e PRs (`pr`) no `azure.json` — `listar`/`adicionar`/`remover`/`usar`/`atual` (alias antigos `p`/`r`/`l`/`a`/`d`/`u`/`c` mantidos), `--org <organização>` e `--repo <repositório>` para o escopo dos PRs; opera apenas no arquivo local, sem chamar o `az`
@@ -22,11 +24,16 @@ All notable changes to ByteBabe CLI will be documented in this cyberpunk-styled 
 - Execução segura dos módulos com `spawn` sem shell, allowlist de comandos, `stdin` fechado por padrão, timeout configurável (1–120s), limite de 512 KiB e remoção de ANSI
 - Comando `bytebabe mcp` com `status` (Node.js, entrypoint e dependências) e `help`, refletido no help global
 - Spec `spec/modules/mcp.md`, documentação em `mcp/README.md`, cenário BDD e testes de integração com client MCP real (`npm test` em `mcp/`)
+- README com inventário completo de comandos, aliases, módulos e configuração do servidor MCP
 
 ### Fixed
 - `branches`/`tags` voltaram a renderizar refs quando o `az` retorna uma lista diretamente (o parser só aceitava `{value: [...]}` e descartava os dados em silêncio)
 - `merge` não envia mais `--project`/`--repository` ao `az repos pr update`, que aceita apenas `--organization` nesse subcomando
 - `merge` sem ID usa o PR ativo salvo no `azure.json` antes de procurar o PR da branch atual
+
+### Changed
+- Writerside sincronizado com a CLI: `b.tree` corrigido, tópicos faltantes criados e comandos obsoletos removidos da navegação
+- Versão do CLI, do pacote npm e do servidor MCP atualizada para `1.8.0`
 
 ## [1.7.0] - 2026-11-16
 

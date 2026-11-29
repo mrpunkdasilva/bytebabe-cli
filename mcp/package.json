@@ -1,6 +1,6 @@
 {
   "name": "bytebabe-mcp",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "MCP server that exposes the ByteBabe CLI to AI assistants",
   "type": "module",
   "bin": {

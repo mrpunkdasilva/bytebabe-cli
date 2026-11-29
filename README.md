@@ -128,7 +128,7 @@ Every command listed below is accepted by `bytebabe <module> ...`; `bb` is the s
 - 🐳 Docker (optional; can also be installed later with `bytebabe devtools docker`)
 - 🟢 Node.js 18+ (optional; required only by the MCP server)
 
-### Quick Install (release v1.7.0)
+### Quick Install (release v1.8.0)
 ```bash
 # Using curl
 curl -fsSL https://raw.githubusercontent.com/mrpunkdasilva/bytebabe-cli/main/install.sh | bash
@@ -137,7 +137,7 @@ curl -fsSL https://raw.githubusercontent.com/mrpunkdasilva/bytebabe-cli/main/ins
 wget -qO- https://raw.githubusercontent.com/mrpunkdasilva/bytebabe-cli/main/install.sh | bash
 ```
 
-The script downloads `bytebabe-1.7.0.tar.gz` from the GitHub release and installs it.
+The script downloads `bytebabe-1.8.0.tar.gz` from the GitHub release and installs it.
 
 ### Manual Installation (recommended for development)
 ```bash

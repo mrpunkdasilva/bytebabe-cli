@@ -32,4 +32,4 @@ bytebabe flux get --help
 ```
 
 > The `flux quick` shortcut and bare-workspace flow from early drafts are not
-> part of v1.7.0.
+> part of v1.8.0.
