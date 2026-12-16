@@ -343,10 +343,17 @@ bytebabe atuin                          # devtools terminal atuin
 ```bash
 # Package management (aliases: in/i, up, rm/purge)
 bytebabe prime install package-name
-bytebabe prime upgrade
+bytebabe prime upgrade                 # --native|--flatpak|--snap|--all --dry-run -y
 bytebabe prime remove package-name
 bytebabe prime remove --purge package-name
 bytebabe prime remove --complete package-name
+bytebabe prime search docker            # busca nativo + flathub (alias: find)
+bytebabe prime seek "TODO" src         # busca texto nos arquivos (alias: grep/g)
+bytebabe prime seek -i erro . --glob '*.sh'  # busca com filtros
+bytebabe prime outdated                 # atualizações pendentes
+bytebabe prime why libssl3              # por que o pacote está instalado
+bytebabe prime health                   # saúde do pkg manager (locks/órfãos/broken)
+bytebabe prime snapshot export          # manifesto de pacotes (import/list/show)
 
 # Auditing and firewall (aliases: fw)
 bytebabe prime scan system

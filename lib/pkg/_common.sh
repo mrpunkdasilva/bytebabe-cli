@@ -13,6 +13,8 @@ fi
 source "${BASE_DIR}/lib/core/ui.sh"
 # shellcheck source=/dev/null
 source "${BASE_DIR}/lib/core/feedback.sh"
+# shellcheck source=/dev/null
+source "${BASE_DIR}/lib/core/pkg.sh"
 
 prime_header() {
   local title="$1" icon="${2:-⚡}" color="${3:-$CYBER_BLUE}"
