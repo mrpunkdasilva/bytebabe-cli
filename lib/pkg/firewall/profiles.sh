@@ -1,179 +1,164 @@
 #!/bin/bash
+# Perfis de firewall (UFW). Requerem UFW; avisam quando indisponível.
 
-# Developer Profile Utils
+_require_ufw() {
+  if ! command -v ufw &>/dev/null; then
+    prime_err "Perfis rápidos atualmente suportam UFW. Instale/ative UFW (prime firewall install)."
+    return 1
+  fi
+}
+
 setup_developer_profile() {
-    echo -e "\n${CYBER_BLUE}▓▒░ Setting up Developer Profile ░▒▓${RESET}"
-    
-    # Reset and basic setup
+    prime_header "FIREWALL • PERFIL DEV" "🛡️" "${CYBER_CYAN}"
+    _require_ufw || return 1
+    prime_warn "Isso vai resetar regras e aplicar o perfil Desenvolvedor."
+    prime_confirm "Continuar?" "N" || { prime_info "Cancelado."; return 0; }
     _setup_base_config
-    
-    # Development Environment
     _setup_dev_ports
     _setup_db_ports
     _setup_api_ports
     _setup_git_services
-    
-    echo -e "${CYBER_GREEN}✓ Developer profile configured successfully${RESET}"
+    sudo ufw --force enable
+    prime_ok "Perfil Desenvolvedor aplicado."
+}
+
+_setup_base_config() {
+    prime_step "Aplicando base (deny incoming / allow outgoing)..."
+    sudo ufw --force reset
+    sudo ufw default deny incoming
+    sudo ufw default allow outgoing
+    sudo ufw allow 22/tcp comment 'SSH'
 }
 
 _setup_dev_ports() {
-    # Web Development
-    sudo ufw allow 80/tcp    # HTTP
-    sudo ufw allow 443/tcp   # HTTPS
-    sudo ufw allow 3000:3999/tcp  # React, Node, etc
-    sudo ufw allow 8000:8999/tcp  # Django, Spring, etc
-    sudo ufw allow 4200/tcp  # Angular
-    sudo ufw allow 5173/tcp  # Vite
+    prime_step "Portas de desenvolvimento web..."
+    sudo ufw allow 80/tcp comment 'HTTP'
+    sudo ufw allow 443/tcp comment 'HTTPS'
+    sudo ufw allow 3000:3999/tcp comment 'Dev web (React/Node)'
+    sudo ufw allow 8000:8999/tcp comment 'Dev web (Django/Spring)'
+    sudo ufw allow 4200/tcp comment 'Angular'
+    sudo ufw allow 5173/tcp comment 'Vite'
 }
 
 _setup_db_ports() {
-    # Databases
-    sudo ufw allow 5432/tcp  # PostgreSQL
-    sudo ufw allow 3306/tcp  # MySQL
-    sudo ufw allow 27017/tcp # MongoDB
-    sudo ufw allow 6379/tcp  # Redis
-    sudo ufw allow 11211/tcp # Memcached
+    prime_step "Portas de bancos de dados..."
+    sudo ufw allow 5432/tcp comment 'PostgreSQL'
+    sudo ufw allow 3306/tcp comment 'MySQL'
+    sudo ufw allow 27017/tcp comment 'MongoDB'
+    sudo ufw allow 6379/tcp comment 'Redis'
+    sudo ufw allow 11211/tcp comment 'Memcached'
 }
 
 _setup_api_ports() {
-    # API Development
-    sudo ufw allow 9000:9999/tcp  # Common API ports
-    sudo ufw allow 4000:4999/tcp  # GraphQL and other services
+    prime_step "Portas de APIs..."
+    sudo ufw allow 9000:9999/tcp comment 'APIs'
+    sudo ufw allow 4000:4999/tcp comment 'GraphQL/outros'
 }
 
 _setup_git_services() {
-    # Git Services
-    sudo ufw allow 22/tcp    # SSH
-    sudo ufw allow 9418/tcp  # Git Protocol
+    prime_step "Git/SSH..."
+    sudo ufw allow 22/tcp comment 'SSH'
+    sudo ufw allow 9418/tcp comment 'Git protocol'
 }
 
-# DevOps Profile Utils
 setup_devops_profile() {
-    echo -e "\n${CYBER_BLUE}▓▒░ Setting up DevOps Profile ░▒▓${RESET}"
-    
-    # Reset and basic setup
+    prime_header "FIREWALL • PERFIL DEVOPS" "🛡️" "${CYBER_BLUE}"
+    _require_ufw || return 1
+    prime_warn "Isso vai resetar regras e aplicar o perfil DevOps."
+    prime_confirm "Continuar?" "N" || { prime_info "Cancelado."; return 0; }
     _setup_base_config
-    
-    # DevOps Environment
     _setup_container_ports
     _setup_orchestration_ports
     _setup_ci_cd_ports
     _setup_monitoring_ports
-    
-    echo -e "${CYBER_GREEN}✓ DevOps profile configured successfully${RESET}"
+    sudo ufw --force enable
+    prime_ok "Perfil DevOps aplicado."
 }
 
 _setup_container_ports() {
-    # Docker
-    sudo ufw allow 2375/tcp  # Docker
-    sudo ufw allow 2376/tcp  # Docker TLS
-    sudo ufw allow 2377/tcp  # Docker Swarm
-    sudo ufw allow 5000/tcp  # Docker Registry
-    sudo ufw allow 5001/tcp  # Docker Registry UI
+    prime_step "Containers (Docker)..."
+    sudo ufw allow 2375/tcp comment 'Docker'
+    sudo ufw allow 2376/tcp comment 'Docker TLS'
+    sudo ufw allow 2377/tcp comment 'Docker Swarm'
+    sudo ufw allow 5000/tcp comment 'Docker Registry'
+    sudo ufw allow 5001/tcp comment 'Registry UI'
 }
 
 _setup_orchestration_ports() {
-    # Kubernetes
-    sudo ufw allow 6443/tcp      # Kubernetes API
-    sudo ufw allow 10250:10252/tcp # Kubelet
-    sudo ufw allow 8443/tcp      # Kubernetes Dashboard
-    
-    # Service Mesh
-    sudo ufw allow 15000:15004/tcp # Istio
-    sudo ufw allow 9080/tcp      # Service Mesh
+    prime_step "Orquestração (K8s/Istio)..."
+    sudo ufw allow 6443/tcp comment 'K8s API'
+    sudo ufw allow 10250:10252/tcp comment 'Kubelet'
+    sudo ufw allow 8443/tcp comment 'K8s Dashboard'
+    sudo ufw allow 15000:15004/tcp comment 'Istio'
+    sudo ufw allow 9080/tcp comment 'Service mesh'
 }
 
 _setup_ci_cd_ports() {
-    # CI/CD Tools
-    sudo ufw allow 8080/tcp  # Jenkins
-    sudo ufw allow 8081/tcp  # Nexus
-    sudo ufw allow 9000/tcp  # SonarQube
-    sudo ufw allow 8200/tcp  # Vault
+    prime_step "CI/CD..."
+    sudo ufw allow 8080/tcp comment 'Jenkins'
+    sudo ufw allow 8081/tcp comment 'Nexus'
+    sudo ufw allow 9000/tcp comment 'SonarQube'
+    sudo ufw allow 8200/tcp comment 'Vault'
 }
 
 _setup_monitoring_ports() {
-    # Monitoring Stack
-    sudo ufw allow 9090/tcp  # Prometheus
-    sudo ufw allow 9093/tcp  # Alertmanager
-    sudo ufw allow 9100/tcp  # Node Exporter
-    sudo ufw allow 3000/tcp  # Grafana
-    sudo ufw allow 5601/tcp  # Kibana
-    sudo ufw allow 9200/tcp  # Elasticsearch
+    prime_step "Monitoramento..."
+    sudo ufw allow 9090/tcp comment 'Prometheus'
+    sudo ufw allow 9093/tcp comment 'Alertmanager'
+    sudo ufw allow 9100/tcp comment 'Node Exporter'
+    sudo ufw allow 3000/tcp comment 'Grafana'
+    sudo ufw allow 5601/tcp comment 'Kibana'
+    sudo ufw allow 9200/tcp comment 'Elasticsearch'
 }
 
-# Security Profile Utils
 setup_security_profile() {
-    echo -e "\n${CYBER_BLUE}▓▒░ Setting up Security Profile ░▒▓${RESET}"
-    
-    # Reset and enhanced security setup
+    prime_header "FIREWALL • PERFIL SEGURANÇA" "🛡️" "${CYBER_RED}"
+    _require_ufw || return 1
+    prime_warn "Isso vai resetar regras e aplicar política restrita (deny outgoing por padrão)."
+    prime_confirm "Continuar?" "N" || { prime_info "Cancelado."; return 0; }
     _setup_enhanced_security
-    
-    # Security Environment
     _setup_security_tools_ports
     _setup_monitoring_security
     _setup_vpn_ports
-    
-    echo -e "${CYBER_GREEN}✓ Security profile configured successfully${RESET}"
+    sudo ufw --force enable
+    prime_ok "Perfil Segurança aplicado."
 }
 
 _setup_enhanced_security() {
-    # Reset with enhanced logging
+    prime_step "Base restrita + logging full..."
     sudo ufw --force reset
     sudo ufw logging full
-    
-    # Strict defaults
     sudo ufw default deny incoming
     sudo ufw default deny outgoing
-    
-    # Essential outbound
-    sudo ufw allow out 53/udp   # DNS
-    sudo ufw allow out 80/tcp   # HTTP
-    sudo ufw allow out 443/tcp  # HTTPS
-    
-    # SSH with strict limits
-    sudo ufw limit ssh
-    sudo ufw limit 22/tcp
+    sudo ufw allow out 53/udp comment 'DNS'
+    sudo ufw allow out 80/tcp comment 'HTTP out'
+    sudo ufw allow out 443/tcp comment 'HTTPS out'
+    sudo ufw limit 22/tcp comment 'SSH rate-limit'
 }
 
 _setup_security_tools_ports() {
-    # Security Tools
-    sudo ufw allow 8834/tcp  # Nessus
-    sudo ufw allow 9392/tcp  # OpenVAS
-    sudo ufw allow 1514/tcp  # OSSEC
-    sudo ufw allow 1515/tcp  # OSSEC Auth
-    sudo ufw allow 8000/tcp  # Burp Suite
-    sudo ufw allow 8080/tcp  # OWASP ZAP
+    prime_step "Ferramentas de segurança..."
+    sudo ufw allow 8834/tcp comment 'Nessus'
+    sudo ufw allow 9392/tcp comment 'OpenVAS'
+    sudo ufw allow 1514/tcp comment 'OSSEC'
+    sudo ufw allow 1515/tcp comment 'OSSEC Auth'
+    sudo ufw allow 8000/tcp comment 'Burp Suite'
+    sudo ufw allow 8080/tcp comment 'OWASP ZAP'
 }
 
 _setup_monitoring_security() {
-    # Security Monitoring
-    sudo ufw allow 514/tcp   # Syslog
-    sudo ufw allow 514/udp   # Syslog
-    sudo ufw allow 5044/tcp  # Logstash
-    sudo ufw allow 5140/tcp  # Logstash
-    sudo ufw allow 9200/tcp  # Elasticsearch
-    sudo ufw allow 5601/tcp  # Kibana
+    prime_step "Monitoramento de segurança..."
+    sudo ufw allow 514/tcp comment 'Syslog TCP'
+    sudo ufw allow 514/udp comment 'Syslog UDP'
+    sudo ufw allow 5044/tcp comment 'Logstash'
+    sudo ufw allow 5140/tcp comment 'Logstash'
+    sudo ufw allow 9200/tcp comment 'Elasticsearch'
+    sudo ufw allow 5601/tcp comment 'Kibana'
 }
 
 _setup_vpn_ports() {
-    # VPN Services
-    sudo ufw allow 1194/udp  # OpenVPN
-    sudo ufw allow 500/udp   # IKEv2
-    sudo ufw allow 4500/udp  # IKEv2 NAT
-}
-
-# Common Utils
-_setup_base_config() {
-    # Reset existing rules
-    sudo ufw --force reset
-    
-    # Enable firewall
-    sudo ufw enable
-    
-    # Basic security
-    sudo ufw default deny incoming
-    sudo ufw default allow outgoing
-    
-    # SSH
-    sudo ufw allow ssh
+    prime_step "VPN..."
+    sudo ufw allow 1194/udp comment 'OpenVPN'
+    sudo ufw allow 500/udp comment 'IKEv2'
+    sudo ufw allow 4500/udp comment 'IKEv2 NAT'
 }

@@ -25,6 +25,7 @@ All modules below are dispatched from `bin/bytebabe` in v1.8.0.
 | Dev tools | `devtools` | `dt`, `dev`, `devtools` | Terminal, database GUIs, browsers, API |
 | Agent | `agent` | — | AI knowledge pack in the current project |
 | MCP | `mcp` | — | Model Context Protocol stdio server |
+| Whim | `whim` | — | Whimsical tracking map via remote MCP |
 | Help | `help` | `h`, `-h`, `--help` | General and per-module help |
 | Version | `--version` | `-v` | CLI version |
 

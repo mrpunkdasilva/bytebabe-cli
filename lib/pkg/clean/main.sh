@@ -1,216 +1,101 @@
 #!/bin/bash
+# shellcheck source=/dev/null
+source "${BASE_DIR}/lib/pkg/_common.sh"
 
-# Cores Cyberpunk
-CYBER_RED='\033[38;5;196m'
-CYBER_GREEN='\033[38;5;118m'
-CYBER_BLUE='\033[38;5;45m'
-CYBER_YELLOW='\033[38;5;227m'
-CYBER_PURPLE='\033[38;5;93m'
-NC='\033[0m'
-
-# Efeitos
-FLASH="\033[5m"
-BOLD="\033[1m"
-RESET="\033[0m"
-
-# ASCII Art Header
-show_header() {
-  clear
-  echo -e "${CYBER_RED}"
-  echo -e " █▀▀ █░░ █▀▀ █▄░█ █▀▄ ▄▀█ █▀▀ █▀▀"
-  echo -e " █▄▄ █▄▄ ██▄ █░▀█ █▄▀ █▀█ █▄█ ██▄"
-  echo -e "${CYBER_BLUE}"
-  echo -e "╔════════════════════════════════════════╗"
-  echo -e "║   ${CYBER_RED}⚡ ${CYBER_YELLOW}SYSTEM PURGE v2.0 ${CYBER_BLUE}⚡   ║"
-  echo -e "╚════════════════════════════════════════╝${NC}"
+show_clean_help() {
+  prime_header "SYSTEM PURGE" "🧹" "${CYBER_BLUE}"
+  prime_usage "clean" "<basic|deep> [opções]"
   echo
+  prime_section "MODOS"
+  echo -e "  ${CYBER_GREEN}basic${RESET}   Limpeza segura (cache, logs 7d, órfãos, thumbnails)"
+  echo -e "  ${CYBER_RED}deep${RESET}    Limpeza profunda (+tmp, pacotes, docker/flatpak) — pede confirmação"
+  prime_examples "clean basic" "clean deep"
 }
 
-# Limpeza básica do sistema
 basic_clean() {
-  echo -e "\n${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-  echo -e "${CYBER_BLUE}⌛ INITIATING SYSTEM PURGE SEQUENCE...${NC}"
+  prime_header "SYSTEM PURGE" "🧹" "${CYBER_BLUE}"
+  prime_section "Limpeza básica"
 
-  # Limpeza de cache
-  echo -e "\n${CYBER_YELLOW}🧹 CLEARING CACHE...${NC}"
+  prime_step "Limpando cache do sistema..."
   sudo rm -rf /var/cache/* 2>/dev/null
-  echo -e "${CYBER_GREEN}✔ System cache cleared${NC}"
+  prime_ok "Cache do sistema limpo."
 
-  # Limpeza de logs antigos
-  echo -e "\n${CYBER_YELLOW}📝 ROTATING LOGS...${NC}"
+  prime_step "Rotacionando logs (mantendo 7 dias)..."
   sudo journalctl --vacuum-time=7d 2>/dev/null
-  echo -e "${CYBER_GREEN}✔ Logs rotated${NC}"
+  prime_ok "Logs rotacionados."
 
-  # Limpeza de pacotes órfãos
-  echo -e "\n${CYBER_YELLOW}📦 CLEANING ORPHANED PACKAGES...${NC}"
+  prime_step "Removendo pacotes órfãos..."
   if command -v apt-get &>/dev/null; then
-    sudo apt-get autoremove -y 2>/dev/null
-    echo -e "${CYBER_GREEN}✔ Orphaned packages removed (APT)${NC}"
+    sudo apt-get autoremove -y 2>/dev/null && prime_ok "Órfãos removidos (APT)."
   elif command -v dnf &>/dev/null; then
-    sudo dnf autoremove -y 2>/dev/null
-    echo -e "${CYBER_GREEN}✔ Orphaned packages removed (DNF)${NC}"
+    sudo dnf autoremove -y 2>/dev/null && prime_ok "Órfãos removidos (DNF)."
   elif command -v yum &>/dev/null; then
-    sudo yum autoremove -y 2>/dev/null
-    echo -e "${CYBER_GREEN}✔ Orphaned packages removed (YUM)${NC}"
-  fi
-
-  # Limpeza de thumbnails
-  echo -e "\n${CYBER_YELLOW}🖼️ CLEARING THUMBNAILS...${NC}"
-  rm -rf ~/.cache/thumbnails/* 2>/dev/null
-  echo -e "${CYBER_GREEN}✔ Thumbnails cleared${NC}"
-
-  echo -e "\n${CYBER_GREEN}✅ SYSTEM PURGE COMPLETE!${NC}"
-  echo -e "${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-}
-
-# Limpeza profunda (opcional)
-deep_clean() {
-  echo -e "\n${CYBER_RED}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-  echo -e "${CYBER_RED}☠️ WARNING: INITIATING DEEP PURGE SEQUENCE...☠️${NC}"
-  echo -e "${CYBER_YELLOW}This will remove all unnecessary system files and temporary data${NC}"
-
-  read -p "$(echo -e "${CYBER_RED}Are you sure? (y/N): ${NC}")" confirm
-  if [[ $confirm =~ ^[Yy]$ ]]; then
-    # Limpeza de pacotes não utilizados
-    echo -e "\n${CYBER_YELLOW}🗑️ REMOVING UNUSED PACKAGES...${NC}"
-    if command -v apt-get &>/dev/null; then
-      sudo apt-get clean 2>/dev/null
-    elif command -v dnf &>/dev/null; then
-      sudo dnf clean all 2>/dev/null
-    elif command -v yum &>/dev/null; then
-      sudo yum clean all 2>/dev/null
-    fi
-    echo -e "${CYBER_GREEN}✔ Unused packages cleaned${NC}"
-
-    # Limpeza de arquivos temporários
-    echo -e "\n${CYBER_YELLOW}⏳ CLEANING TEMPORARY FILES...${NC}"
-    sudo rm -rf /tmp/* /var/tmp/* 2>/dev/null
-    echo -e "${CYBER_GREEN}✔ Temporary files removed${NC}"
-
-    # Limpeza de docker (se instalado)
-    if command -v docker &>/dev/null; then
-      echo -e "\n${CYBER_YELLOW}🐳 CLEANING DOCKER...${NC}"
-      docker system prune -af 2>/dev/null
-      echo -e "${CYBER_GREEN}✔ Docker cleanup complete${NC}"
-    fi
-
-    # Limpeza de flatpak (se instalado)
-    if command -v flatpak &>/dev/null; then
-      echo -e "\n${CYBER_YELLOW}📦 CLEANING FLATPAK...${NC}"
-      flatpak uninstall --unused -y 2>/dev/null
-      rm -rf ~/.var/app/*/cache/* 2>/dev/null
-      echo -e "${CYBER_GREEN}✔ Flatpak cleanup complete${NC}"
-    fi
-
-    echo -e "\n${CYBER_GREEN}✅ DEEP PURGE COMPLETE!${NC}"
+    sudo yum autoremove -y 2>/dev/null && prime_ok "Órfãos removidos (YUM)."
+  elif command -v pacman &>/dev/null; then
+    sudo pacman -Rns --noconfirm $(pacman -Qtdq 2>/dev/null) 2>/dev/null || true
+    prime_ok "Órfãos verificados (pacman)."
   else
-    echo -e "\n${CYBER_BLUE}🚫 PURGE SEQUENCE ABORTED!${NC}"
+    prime_warn "Nenhum gerenciador conhecido para órfãos."
   fi
-  echo -e "${CYBER_RED}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
+
+  prime_step "Limpando thumbnails do usuário..."
+  rm -rf ~/.cache/thumbnails/* 2>/dev/null
+  prime_ok "Thumbnails limpos."
+
+  prime_divider
+  prime_ok "Limpeza básica concluída."
 }
 
-# Menu interativo
-interactive_menu() {
-  show_header
-  echo -e "${CYBER_BLUE}1) ${CYBER_GREEN}Basic System Clean"
-  echo -e "${CYBER_BLUE}2) ${CYBER_RED}Deep Clean (Advanced)"
-  echo -e "${CYBER_BLUE}3) ${CYBER_PURPLE}Exit${NC}"
-  echo -e "\n${CYBER_YELLOW}Select an option:${NC} "
+deep_clean() {
+  prime_header "SYSTEM PURGE • DEEP" "☠️" "${CYBER_RED}"
+  prime_warn "Limpeza profunda remove caches de pacotes, /tmp, docker e runtimes flatpak não usados."
+  prime_confirm "Tem certeza que deseja continuar?" "N" || { prime_info "Operação cancelada."; return 0; }
 
-  read -r choice
-  case $choice in
-    1) basic_clean ;;
-    2) deep_clean ;;
-    3) return 0 ;;
-    *) echo -e "${CYBER_RED}Invalid option!${NC}" ;;
-  esac
+  prime_section "Limpeza profunda"
+
+  prime_step "Limpando cache de pacotes..."
+  if command -v apt-get &>/dev/null; then
+    sudo apt-get clean 2>/dev/null
+  elif command -v dnf &>/dev/null; then
+    sudo dnf clean all 2>/dev/null
+  elif command -v yum &>/dev/null; then
+    sudo yum clean all 2>/dev/null
+  elif command -v pacman &>/dev/null; then
+    sudo pacman -Sc --noconfirm 2>/dev/null
+  fi
+  prime_ok "Cache de pacotes limpo."
+
+  prime_step "Limpando arquivos temporários (/tmp, /var/tmp)..."
+  sudo rm -rf /tmp/* /var/tmp/* 2>/dev/null
+  prime_ok "Temporários removidos."
+
+  if command -v docker &>/dev/null; then
+    prime_step "Limpando recursos Docker não utilizados..."
+    docker system prune -af 2>/dev/null && prime_ok "Docker limpo."
+  fi
+
+  if command -v flatpak &>/dev/null; then
+    prime_step "Removendo runtimes Flatpak não usados..."
+    flatpak uninstall --unused -y 2>/dev/null && prime_ok "Flatpak não usados removidos."
+  fi
+
+  prime_step "Esvaziando lixeira do usuário..."
+  rm -rf ~/.local/share/Trash/* 2>/dev/null
+  prime_ok "Lixeira esvaziada."
+
+  prime_divider
+  prime_ok "Limpeza profunda concluída."
 }
 
-# Modo direto
-direct_mode() {
-  case "$1" in
-    basic)
-      basic_clean
-      ;;
-    deep)
-      deep_clean
-      ;;
+run_clean() {
+  case "${1:-}" in
+    -h|--help|"") show_clean_help; [[ -n "${1:-}" ]] && return 0; echo; prime_info "Escolha um modo: basic ou deep."; return 0 ;;
+    basic)  basic_clean ;;
+    deep)   deep_clean ;;
     *)
-      echo -e "${CYBER_RED}Usage:"
-      echo -e "  clean basic"
-      echo -e "  clean deep${NC}"
+      prime_err "Modo desconhecido: $1"
+      show_clean_help
       return 1
       ;;
   esac
 }
-
-# Função de ajuda do módulo clean
-show_clean_help() {
-    show_header_custom "SYSTEM PURGE" "🧹" "${CYBER_BLUE}"
-    
-    echo -e "${CYBER_BLUE}USAGE:${NC}"
-    echo -e "  prime clean ${CYBER_YELLOW}[command]${NC}"
-    echo
-    
-    echo -e "${CYBER_BLUE}COMMANDS:${NC}"
-    echo -e "  ${CYBER_GREEN}basic${NC}     Basic system cleanup"
-    echo -e "  ${CYBER_RED}deep${NC}      Deep system cleanup"
-    echo
-    
-    echo -e "${CYBER_BLUE}OPTIONS:${NC}"
-    echo -e "  ${CYBER_YELLOW}-y, --yes${NC}    Auto-confirm all operations"
-    echo -e "  ${CYBER_YELLOW}-h, --help${NC}   Show this help message"
-    echo
-    
-    echo -e "${CYBER_BLUE}EXAMPLES:${NC}"
-    echo -e "  ${CYBER_YELLOW}prime clean${NC}           # Interactive mode"
-    echo -e "  ${CYBER_YELLOW}prime clean basic${NC}     # Basic cleanup"
-    echo -e "  ${CYBER_YELLOW}prime clean deep -y${NC}   # Deep cleanup with auto-confirm"
-}
-
-# Função principal de limpeza
-run_clean() {
-    local auto_confirm=false
-    local mode=""
-
-    # Processar argumentos
-    while [[ $# -gt 0 ]]; do
-        case "$1" in
-            --help|-h)
-                show_clean_help
-                return 0
-                ;;
-            --yes|-y)
-                auto_confirm=true
-                shift
-                ;;
-            basic|deep)
-                mode="$1"
-                shift
-                ;;
-            *)
-                echo -e "${CYBER_RED}Invalid option: $1${NC}"
-                show_clean_help
-                return 1
-                ;;
-        esac
-    done
-
-    # Se modo não especificado, usar menu interativo
-    if [ -z "$mode" ]; then
-        interactive_menu
-        return
-    fi
-
-    # Se modo especificado, executar diretamente
-    if [ "$auto_confirm" = true ]; then
-        export AUTO_CONFIRM=true
-    fi
-    
-    direct_mode "$mode"
-}
-
-# Se executado diretamente
-if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-    run_clean "$@"
-fi

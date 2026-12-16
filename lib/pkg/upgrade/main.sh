@@ -1,83 +1,66 @@
 #!/bin/bash
-source "${BASE_DIR}/lib/core/colors.sh"
-source "${BASE_DIR}/lib/core/helpers.sh"
+# shellcheck source=/dev/null
+source "${BASE_DIR}/lib/pkg/_common.sh"
 
-# Error display function
-show_error() {
-  echo -e "${RED}✖ Error: $1${RESET}" >&2
+# Exibe ajuda do módulo upgrade
+show_upgrade_help() {
+  prime_header "SYSTEM ENHANCEMENT PROTOCOL" "🔄" "${CYBER_GREEN}"
+  prime_usage "upgrade" "[opções]"
+  echo
+  prime_section "OPÇÕES"
+  echo -e "  ${CYBER_GREEN}-h, --help${RESET}   Mostra esta ajuda"
+  prime_examples "upgrade" "up"
+  echo
+  echo -e "${CYBER_GRAY}Atualiza pacotes via gerenciador detectado (apt/dnf/yum/pacman).${RESET}"
 }
 
-# Random loading spinner
-spinner() {
-  local pid=$!
-  local delay=0.1
-  local spinstr='|/-\'
-  while [ "$(ps a | awk '{print $1}' | grep $pid)" ]; do
-    local temp=${spinstr#?}
-    printf " [%c]  " "$spinstr"
-    local spinstr=$temp${spinstr%"$temp"}
-    sleep $delay
-    printf "\b\b\b\b\b\b"
-  done
-  printf "    \b\b\b\b"
-}
-
-  # Updates all packages using the detected package manager.
-  #
-  # Shows a random success message when the update is complete.
-  # There is a 5% chance to show a special message after the update.
-  #
 run_upgrade() {
-  echo -e "${CYBER_BLUE}» Checking for updates...${RESET}"
+  case "${1:-}" in
+    -h|--help) show_upgrade_help; return 0 ;;
+  esac
 
-  # Show loading spinner in background
-  (sleep 2.5) & spinner
+  prime_header "SYSTEM ENHANCEMENT PROTOCOL" "🔄" "${CYBER_GREEN}"
+  prime_step "Verificando atualizações disponíveis..."
 
+  local pkg_manager
   pkg_manager=$(detect_pkg_manager)
 
-  # Special message for pacman users
-  if [ "$pkg_manager" == "pacman" ]; then
-    echo -e "${CYBER_YELLOW}Arch user detected! ${CYBER_PINK}BTW...${RESET}"
+  if [[ "$pkg_manager" == "pacman" ]]; then
+    prime_info "Arch Linux detectado. BTW..."
   fi
 
-  case $pkg_manager in
+  case "$pkg_manager" in
     apt)
-      echo -e "${CYBER_CYAN}Using APT package manager${RESET}"
+      prime_step "Usando gerenciador APT"
       sudo apt update && sudo apt upgrade -y
       ;;
     dnf|yum)
-      echo -e "${CYBER_CYAN}Using ${pkg_manager^^} package manager${RESET}"
-      sudo $pkg_manager upgrade -y
+      prime_step "Usando gerenciador ${pkg_manager^^}"
+      sudo "$pkg_manager" upgrade -y
       ;;
     pacman)
-      echo -e "${CYBER_CYAN}Using Pacman package manager${RESET}"
+      prime_step "Usando gerenciador Pacman"
       sudo pacman -Syu --noconfirm
       ;;
     *)
-      show_error "Unsupported package manager"
-      # 50% chance to show encouragement when unsupported package manager
-      if [ $((RANDOM % 2)) -eq 0 ]; then
-        echo -e "${CYBER_PINK}But don't worry, you're still awesome! 😎${RESET}"
-      fi
+      prime_err "Gerenciador de pacotes não suportado."
       return 1
       ;;
   esac
+  local rc=$?
+  if [[ $rc -ne 0 ]]; then
+    prime_err "Atualização falhou (código $rc)."
+    return "$rc"
+  fi
 
-  # Random success message
-  SUCCESS_MSGS=(
-    "${CYBER_GREEN}✓ Update completed${RESET}"
-    "${CYBER_GREEN}✓ System boosted!${RESET}"
-    "${CYBER_GREEN}✓ Upgrade successful!${RESET}"
-    "${CYBER_GREEN}✓ Ready to hack the planet!${RESET}"
-    "${CYBER_GREEN}✓ System at maximum power!${RESET}"
-    "${CYBER_GREEN}✓ All systems go!${RESET}"
-    "${CYBER_GREEN}✓ Update sequence complete${RESET}"
+  local msgs=(
+    "Atualização concluída. Sistema turbinado!"
+    "Upgrade completo. Pronto pra hackear o planeta!"
+    "Sistema na potência máxima!"
+    "Sequência de atualização finalizada."
   )
-  echo -e "${SUCCESS_MSGS[$RANDOM % ${#SUCCESS_MSGS[@]}]}"
-
-  # 5% chance to show a special message
-  if [ $((RANDOM % 20)) -eq 0 ]; then
-    echo -e "${CYBER_PINK}💖 ByteBabe loves you! 💖${RESET}"
-    echo -e "${CYBER_BLUE}   Have a byte-tastic day! 🚀${RESET}"
+  prime_ok "${msgs[$((RANDOM % ${#msgs[@]}))]}"
+  if (( RANDOM % 20 == 0 )); then
+    echo -e "${CYBER_PINK}💖 ByteBabe ama você! Tenha um dia byte-tástico! 🚀${RESET}"
   fi
 }

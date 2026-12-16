@@ -45,6 +45,7 @@ test('expõe uma ferramenta para cada módulo da CLI', async () => {
     'bytebabe_sonar',
     'bytebabe_agent',
     'bytebabe_flux',
+    'bytebabe_whim',
     'bytebabe_help',
     'bytebabe_version',
     'bytebabe_run',
@@ -65,6 +66,16 @@ test('bytebabe_hello executa com código zero', async () => {
   const result = await client.callTool({ name: 'bytebabe_hello', arguments: {} });
   assert.equal(result.isError, false);
   assert.match(result.content[0].text, /código 0/);
+});
+
+test('bytebabe_whim status executa sem rede', async () => {
+  const result = await client.callTool({
+    name: 'bytebabe_whim',
+    arguments: { args: ['status'], timeoutMs: 15000 },
+  });
+  assert.equal(result.isError, false);
+  assert.match(result.content[0].text, /Dependências/);
+  assert.doesNotMatch(result.content[0].text, /\u001B\[/);
 });
 
 test('bytebabe_run aceita aliases e rejeita nomes arbitrários', async () => {

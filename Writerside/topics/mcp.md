@@ -56,7 +56,7 @@ bytebabe_backend     bytebabe_spring      bytebabe_servers     bytebabe_db
 bytebabe_datavision  bytebabe_edit        bytebabe_ide         bytebabe_devtools
 bytebabe_docker      bytebabe_prime       bytebabe_gh          bytebabe_azure
 bytebabe_sonar       bytebabe_agent       bytebabe_flux        bytebabe_help
-bytebabe_version     bytebabe_run
+bytebabe_whim        bytebabe_version     bytebabe_run
 ```
 
 Every tool accepts `args` (string array), plus optional `cwd`, `stdin` and

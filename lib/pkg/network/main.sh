@@ -1,255 +1,175 @@
-run_network() {
-    while true; do
-        echo -e "\n${CYBER_PURPLE}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${RESET}"
-        echo -e "${CYBER_CYAN}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ NETWORK COMMANDS ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${RESET}"
-        echo -e "${CYBER_PURPLE}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${RESET}"
-        echo
+#!/bin/bash
+# shellcheck source=/dev/null
+source "${BASE_DIR}/lib/pkg/_common.sh"
 
-        options=(
-            "🌐 Network Interfaces"
-            "📶 Connection Test"
-            "🚦 Port Scanner"
-            "📡 DNS Diagnostics"
-            "📊 Bandwidth Monitor"
-            "🔒 VPN Status"
-            "⬅ Back to Main Menu"
-        )
-
-        PS3=$'\n\033[38;5;45m»»\033[0m '
-        select opt in "${options[@]}"; do
-            case $opt in
-                "🌐 Network Interfaces")
-                    show_network_interfaces
-                    break
-                    ;;
-                "📶 Connection Test")
-                    run_connection_test
-                    break
-                    ;;
-                "🚦 Port Scanner")
-                    run_port_scan
-                    break
-                    ;;
-                "📡 DNS Diagnostics")
-                    run_dns_diagnostics
-                    break
-                    ;;
-                "📊 Bandwidth Monitor")
-                    run_bandwidth_monitor
-                    break
-                    ;;
-                "🔒 VPN Status")
-                    check_vpn_status
-                    break
-                    ;;
-                "⬅ Back to Main Menu")
-                    return 0
-                    ;;
-                *)
-                    echo -e "${CYBER_RED}✖ Invalid option${RESET}"
-                    break
-                    ;;
-            esac
-        done
-    done
+show_network_help() {
+  prime_header "NETWORK COMMANDS" "🌐" "${CYBER_CYAN}"
+  prime_usage "network" "[--help]"
+  echo
+  echo -e "${CYBER_GRAY}Abre o menu interativo de diagnóstico de rede.${RESET}"
+  prime_section "RECURSOS"
+  echo -e "  ${CYBER_GREEN}•${RESET} Interfaces e IPs"
+  echo -e "  ${CYBER_GREEN}•${RESET} Teste de conectividade"
+  echo -e "  ${CYBER_GREEN}•${RESET} Scan de portas"
+  echo -e "  ${CYBER_GREEN}•${RESET} Diagnóstico DNS"
+  echo -e "  ${CYBER_GREEN}•${RESET} Monitor de banda (iftop)"
+  echo -e "  ${CYBER_GREEN}•${RESET} Status de VPN"
+  prime_examples "network" "net"
 }
+
+_pause() { read -n 1 -s -r -p "$(echo -e "\n${CYBER_GRAY}Pressione qualquer tecla para continuar...${RESET}")"; echo; }
 
 show_network_interfaces() {
-    # Cores atualizadas para melhor contraste
-    CYBER_GREEN='\033[1;92m'
-    CYBER_RED='\033[1;91m'
-    CYBER_YELLOW='\033[1;93m'
-    CYBER_BLUE='\033[1;94m'
-    CYBER_CYAN='\033[1;96m'
-    RESET='\033[0m'
+  prime_header "NETWORK • INTERFACES" "🌐" "${CYBER_CYAN}"
+  printf "  ${CYBER_BLUE}%-16s %-10s %-22s %-18s${RESET}\n" "INTERFACE" "STATUS" "IP" "MAC"
+  prime_divider
 
-    echo -e "\n${CYBER_BLUE}╔══════════════════════════════════════════════════════════════════════╗${RESET}"
-    echo -e "${CYBER_BLUE}║ ${CYBER_GREEN}»»»»»»»»»»»»»»»»»» NETWORK INTERFACES ««««««««««««««««««${CYBER_BLUE} ║${RESET}"
-    echo -e "${CYBER_BLUE}╠══════════════════════════════════════════════════════════════════════╣${RESET}"
-
-    # Obter interfaces de rede com tratamento robusto
-    interfaces=$(ip -o link show 2>/dev/null | awk -F': ' '!/^[0-9]+: (lo|virbr|docker|br-|veth)/ {print $2}' | sort)
-
-    # Adicionar interfaces especiais que queremos mostrar
-    special_interfaces="lo docker0"
-    for intf in $special_interfaces; do
-        if ip -o link show dev $intf &>/dev/null; then
-            interfaces="$intf $interfaces"
-        fi
-    done
-
-    for intf in $interfaces; do
-        # Pular interfaces que não existem mais
-        [ ! -e "/sys/class/net/$intf" ] && continue
-
-        # Obter status com tratamento de erro
-        state=$(cat "/sys/class/net/$intf/operstate" 2>/dev/null || echo "unknown")
-        case $state in
-            "up") status="▲ UP" ;;
-            "down") status="▼ DOWN" ;;
-            *) status="? UNKNOWN" ;;
-        esac
-
-        # Obter endereço IP formatado
-        ip_addr=$(ip -o -4 addr show dev $intf 2>/dev/null | awk '{print $4}')
-        [ -z "$ip_addr" ] && ip_addr="${CYBER_RED}No IP${RESET}"
-
-        # Obter MAC address com fallback
-        mac=$(cat "/sys/class/net/$intf/address" 2>/dev/null || echo "00:00:00:00:00:00")
-
-        # Truncar nomes longos (>15 chars)
-        display_name=${intf:0:15}
-        [ ${#intf} -gt 15 ] && display_name="${display_name:0:12}..."
-
-        # Formatar linha com padding fixo
-        printf "${CYBER_BLUE}║ ${CYBER_CYAN}%-15s ${RESET}%-10s %-21s ${CYBER_YELLOW}%-17s${CYBER_BLUE} ║${RESET}\n" \
-               "$display_name" "$status" "$ip_addr" "$mac"
-    done
-
-    echo -e "${CYBER_BLUE}╚══════════════════════════════════════════════════════════════════════╝${RESET}"
-    read -n 1 -s -r -p $'\n\033[38;5;45m»»\033[0m Press any key to continue...'
+  local interfaces intf
+  interfaces=$(ip -o link show 2>/dev/null | awk -F': ' '!/^[0-9]+: (lo|virbr|docker|br-|veth)/ {print $2}' | sort)
+  for intf in lo docker0 $interfaces; do
+    [[ -e "/sys/class/net/$intf" ]] || continue
+    local state status ip_addr mac display_name
+    state=$(cat "/sys/class/net/$intf/operstate" 2>/dev/null || echo "unknown")
+    case "$state" in up) status="${CYBER_GREEN}UP${RESET}" ;; down) status="${CYBER_RED}DOWN${RESET}" ;; *) status="${CYBER_YELLOW}?${RESET}" ;; esac
+    ip_addr=$(ip -o -4 addr show dev "$intf" 2>/dev/null | awk '{print $4}' | head -n1)
+    [[ -z "$ip_addr" ]] && ip_addr="sem IP"
+    mac=$(cat "/sys/class/net/$intf/address" 2>/dev/null || echo "-")
+    display_name="${intf:0:15}"
+    printf "  ${CYBER_CYAN}%-16s${RESET} %-19b %-22s ${CYBER_GRAY}%-18s${RESET}\n" "$display_name" "$status" "$ip_addr" "$mac"
+  done
+  _pause
 }
 
-
 run_connection_test() {
-    echo -e "\n${CYBER_BLUE}╔══════════════════════════════════════════════════════════════════════╗${RESET}"
-    echo -e "${CYBER_BLUE} ${CYBER_GREEN}»»»»»»»»»»»»»»»»»» CONNECTION TEST ««««««««««««««««««${CYBER_BLUE} ${RESET}"
-    echo -e "${CYBER_BLUE}╠══════════════════════════════════════════════════════════════════════╣${RESET}"
-
-    # Testar conectividade com vários serviços
-    services=(
-        "Google DNS:8.8.8.8"
-        "Cloudflare:1.1.1.1"
-        "Local Gateway:$(ip route | grep default | awk '{print $3}')"
-    )
-
-    for service in "${services[@]}"; do
-        name=${service%:*}
-        target=${service#*:}
-
-        printf "${CYBER_BLUE} ${CYBER_CYAN}%-15s ${RESET}" "$name"
-
-        if ping -c 1 -W 1 $target &> /dev/null; then
-            printf "${CYBER_GREEN}%-20s ${CYBER_YELLOW}%-15s${CYBER_BLUE} ${RESET}\n" "✓ Reachable" "$target"
-        else
-            printf "${CYBER_RED}%-20s ${CYBER_YELLOW}%-15s${CYBER_BLUE} ${RESET}\n" "✖ Unreachable" "$target"
-        fi
-    done
-
-    # Testar conexão à Internet
-    printf "${CYBER_BLUE} ${CYBER_CYAN}%-15s ${RESET}" "Internet"
-    if curl -Is https://google.com | head -n 1 | grep -q "200"; then
-        printf "${CYBER_GREEN}%-20s ${CYBER_YELLOW}%-15s${CYBER_BLUE} ${RESET}\n" "✓ Connected" "https://google.com"
+  prime_header "NETWORK • CONECTIVIDADE" "📶" "${CYBER_CYAN}"
+  local targets=("Google DNS:8.8.8.8" "Cloudflare:1.1.1.1" "Gateway:$(ip route | awk '/default/ {print $3; exit}')")
+  local t name target
+  for t in "${targets[@]}"; do
+    name="${t%%:*}"; target="${t#*:}"
+    [[ -z "$target" ]] && continue
+    printf "  ${CYBER_BLUE}%-16s${RESET} " "$name"
+    if ping -c 1 -W 1 "$target" &>/dev/null; then
+      echo -e "${CYBER_GREEN}✔ alcançável${RESET} ${CYBER_GRAY}($target)${RESET}"
     else
-        printf "${CYBER_RED}%-20s ${CYBER_YELLOW}%-15s${CYBER_BLUE} ${RESET}\n" "✖ No Connection" "https://google.com"
+      echo -e "${CYBER_RED}✖ sem resposta${RESET} ${CYBER_GRAY}($target)${RESET}"
     fi
-
-    echo -e "${CYBER_BLUE}╚══════════════════════════════════════════════════════════════════════╝${RESET}"
-    read -n 1 -s -r -p $'\n\033[38;5;45m»»\033[0m Press any key to continue...'
+  done
+  printf "  ${CYBER_BLUE}%-16s${RESET} " "Internet"
+  if curl -Is --max-time 4 https://google.com 2>/dev/null | head -n 1 | grep -q "200\|301\|302"; then
+    echo -e "${CYBER_GREEN}✔ conectado${RESET}"
+  else
+    echo -e "${CYBER_RED}✖ sem conexão${RESET}"
+  fi
+  _pause
 }
 
 run_port_scan() {
-    echo -e "\n${CYBER_BLUE}╔══════════════════════════════════════════════════════════════════════╗${RESET}"
-    echo -e "${CYBER_BLUE} ${CYBER_GREEN}»»»»»»»»»»»»»»»»»» PORT SCANNER ««««««««««««««««««${CYBER_BLUE} ${RESET}"
-    echo -e "${CYBER_BLUE}╠══════════════════════════════════════════════════════════════════════╣${RESET}"
-
-    read -p $'\033[38;5;45m»»\033[0m Enter target IP or hostname: ' target
-    read -p $'\033[38;5;45m»»\033[0m Enter port range (e.g., 1-100): ' port_range
-
-    echo -e "\n${CYBER_YELLOW}» Scanning ports ${port_range} on ${target}...${RESET}"
-
-    # Simulação de scan (substituir por nmap real se disponível)
-    start_port=${port_range%-*}
-    end_port=${port_range#*-}
-
-    for ((port=start_port; port<=end_port; port++)); do
-        (echo >/dev/tcp/$target/$port) &>/dev/null
-        if [ $? -eq 0 ]; then
-            printf "${CYBER_BLUE} ${CYBER_GREEN}Port %-5s ${CYBER_PURPLE}%-30s${CYBER_BLUE} ${RESET}\n" "$port" "✓ Open"
-        fi
-    done
-
-    echo -e "${CYBER_BLUE}╚══════════════════════════════════════════════════════════════════════╝${RESET}"
-    read -n 1 -s -r -p $'\n\033[38;5;45m»»\033[0m Press any key to continue...'
+  prime_header "NETWORK • PORT SCAN" "🚦" "${CYBER_CYAN}"
+  local target port_range start_port end_port
+  prime_prompt target "Alvo (IP/host)" "127.0.0.1"
+  prime_prompt port_range "Faixa de portas (ex: 1-100)" "1-100"
+  start_port=${port_range%-*}
+  end_port=${port_range#*-}
+  if ! [[ "$start_port" =~ ^[0-9]+$ && "$end_port" =~ ^[0-9]+$ ]]; then
+    prime_err "Faixa inválida."
+    _pause; return 1
+  fi
+  prime_step "Escaneando ${target} portas ${start_port}-${end_port}..."
+  local port found=0
+  for ((port=start_port; port<=end_port; port++)); do
+    (echo >/dev/tcp/"$target"/"$port") &>/dev/null && {
+      printf "  ${CYBER_GREEN}✔ %-6s${RESET} aberta\n" "$port"
+      found=1
+    }
+  done
+  (( found == 0 )) && prime_warn "Nenhuma porta aberta encontrada na faixa."
+  _pause
 }
 
 run_dns_diagnostics() {
-    echo -e "\n${CYBER_BLUE}╔══════════════════════════════════════════════════════════════════════╗${RESET}"
-    echo -e "${CYBER_BLUE} ${CYBER_GREEN}»»»»»»»»»»»»»»»»»» DNS DIAGNOSTICS ««««««««««««««««««${CYBER_BLUE} ${RESET}"
-    echo -e "${CYBER_BLUE}╠══════════════════════════════════════════════════════════════════════╣${RESET}"
-
-    # Obter servidores DNS
-    echo -e "${CYBER_BLUE} ${CYBER_CYAN}» Current DNS Servers:${RESET}"
-    grep nameserver /etc/resolv.conf | awk '{print "║   " $2}' | while read dns; do
-        echo -e "${CYBER_BLUE} ${CYBER_YELLOW}  ▪ $dns${RESET}"
-    done
-
-    # Testar resolução DNS
-    domains=("google.com" "github.com" "example.com")
-    for domain in "${domains[@]}"; do
-        printf "${CYBER_BLUE} ${CYBER_CYAN}%-15s ${RESET}" "$domain"
-        if host $domain &> /dev/null; then
-            printf "${CYBER_GREEN}%-20s${CYBER_BLUE} ${RESET}\n" "✓ Resolved"
-        else
-            printf "${CYBER_RED}%-20s${CYBER_BLUE} ${RESET}\n" "✖ Failed"
-        fi
-    done
-
-    echo -e "${CYBER_BLUE}╚══════════════════════════════════════════════════════════════════════╝${RESET}"
-    read -n 1 -s -r -p $'\n\033[38;5;45m»»\033[0m Press any key to continue...'
+  prime_header "NETWORK • DNS" "📡" "${CYBER_CYAN}"
+  prime_section "Servidores DNS"
+  awk '/^nameserver/ {print "  " $2}' /etc/resolv.conf 2>/dev/null || prime_warn "resolv.conf não encontrado."
+  prime_section "Resolução"
+  local domain
+  for domain in google.com github.com cloudflare.com; do
+    printf "  ${CYBER_BLUE}%-20s${RESET} " "$domain"
+    if getent hosts "$domain" &>/dev/null; then
+      echo -e "${CYBER_GREEN}✔ resolve${RESET}"
+    else
+      echo -e "${CYBER_RED}✖ falhou${RESET}"
+    fi
+  done
+  _pause
 }
 
 run_bandwidth_monitor() {
-    echo -e "\n${CYBER_BLUE}╔══════════════════════════════════════════════════════════════════════╗${RESET}"
-    echo -e "${CYBER_BLUE} ${CYBER_GREEN}»»»»»»»»»»»»»»»»»» BANDWIDTH MONITOR ««««««««««««««««««${CYBER_BLUE} ${RESET}"
-    echo -e "${CYBER_BLUE}╠══════════════════════════════════════════════════════════════════════╣${RESET}"
-
-    if ! command -v iftop &> /dev/null; then
-        echo -e "${CYBER_BLUE} ${CYBER_RED}iftop not installed. Installing...${RESET}"
-        if command -v apt &>/dev/null; then
-            sudo apt install -y iftop
-        elif command -v dnf &>/dev/null; then
-            sudo dnf install -y iftop
-        elif command -v pacman &>/dev/null; then
-            sudo pacman -S --noconfirm iftop
-        else
-            echo -e "${CYBER_BLUE} ${CYBER_RED}Cannot install iftop automatically${RESET}"
-            echo -e "${CYBER_BLUE}╚══════════════════════════════════════════════════════════════════════╝${RESET}"
-            return 1
-        fi
+  prime_header "NETWORK • BANDA" "📊" "${CYBER_CYAN}"
+  if ! command -v iftop &>/dev/null; then
+    prime_warn "iftop não instalado."
+    if prime_confirm "Instalar iftop agora?" "Y"; then
+      if command -v apt &>/dev/null; then sudo apt install -y iftop
+      elif command -v dnf &>/dev/null; then sudo dnf install -y iftop
+      elif command -v pacman &>/dev/null; then sudo pacman -S --noconfirm iftop
+      else prime_err "Instale o iftop manualmente."; _pause; return 1; fi
+    else
+      _pause; return 0
     fi
-
-    echo -e "${CYBER_BLUE} ${CYBER_YELLOW}» Starting bandwidth monitor (Ctrl+C to stop)${RESET}"
-    echo -e "${CYBER_BLUE}╚══════════════════════════════════════════════════════════════════════╝${RESET}"
-
-    sudo iftop -nNP
-    read -n 1 -s -r -p $'\n\033[38;5;45m»»\033[0m Press any key to continue...'
+  fi
+  prime_info "Saia do iftop com 'q'."
+  sudo iftop -P
 }
 
 check_vpn_status() {
-    echo -e "\n${CYBER_BLUE}╔══════════════════════════════════════════════════════════════════════╗${RESET}"
-    echo -e "${CYBER_BLUE} ${CYBER_GREEN}»»»»»»»»»»»»»»»»»» VPN STATUS ««««««««««««««««««${CYBER_BLUE} ${RESET}"
-    echo -e "${CYBER_BLUE}╠══════════════════════════════════════════════════════════════════════╣${RESET}"
-
-    if ip tuntap show &> /dev/null; then
-        echo -e "${CYBER_BLUE} ${CYBER_GREEN}✓ VPN tunnel interface detected${RESET}"
-
-        # Obter IP público
-        public_ip=$(curl -s https://api.ipify.org)
-        echo -e "${CYBER_BLUE} ${CYBER_CYAN}» Public IP: ${CYBER_YELLOW}$public_ip${RESET}"
-
-        # Verificar vazamento DNS
-        dns_leak=$(dig +short myip.opendns.com @resolver1.opendns.com)
-        if [[ "$public_ip" != "$dns_leak" ]]; then
-            echo -e "${CYBER_BLUE} ${CYBER_RED}✖ DNS Leak detected!${RESET}"
-            echo -e "${CYBER_BLUE} ${CYBER_YELLOW}» DNS IP: $dns_leak${RESET}"
-        else
-            echo -e "${CYBER_BLUE} ${CYBER_GREEN}✓ No DNS leaks detected${RESET}"
-        fi
-    else
-        echo -e "${CYBER_BLUE} ${CYBER_RED}✖ No active VPN tunnel detected${RESET}"
+  prime_header "NETWORK • VPN" "🔒" "${CYBER_CYAN}"
+  local found=0
+  if command -v nmcli &>/dev/null; then
+    local vpn
+    vpn=$(nmcli -t -f NAME,TYPE,STATE con show --active 2>/dev/null | grep ':vpn:' || true)
+    if [[ -n "$vpn" ]]; then
+      prime_ok "VPN ativa (NetworkManager):"
+      echo "$vpn" | sed 's/^/  /'
+      found=1
     fi
+  fi
+  if ip tuntap show 2>/dev/null | grep -q .; then
+    prime_info "Interfaces tun/tap:"
+    ip -o link show | awk -F': ' '/tun|tap/ {print "  " $2}'
+    found=1
+  fi
+  if command -v wg &>/dev/null && sudo wg show 2>/dev/null | grep -q .; then
+    prime_ok "WireGuard ativo:"
+    sudo wg show 2>/dev/null | sed 's/^/  /'
+    found=1
+  fi
+  (( found == 0 )) && prime_warn "Nenhuma VPN detectada."
+  _pause
+}
 
-    echo -e "${CYBER_BLUE}╚══════════════════════════════════════════════════════════════════════╝${RESET}"
-    read -n 1 -s -r -p $'\n\033[38;5;45m»»\033[0m Press any key to continue...'
+run_network() {
+  case "${1:-}" in -h|--help) show_network_help; return 0 ;; esac
+
+  while true; do
+    prime_header "NETWORK COMMANDS" "🌐" "${CYBER_CYAN}"
+    echo -e "  ${CYBER_GREEN}1)${RESET} Interfaces"
+    echo -e "  ${CYBER_GREEN}2)${RESET} Teste de conectividade"
+    echo -e "  ${CYBER_GREEN}3)${RESET} Scan de portas"
+    echo -e "  ${CYBER_GREEN}4)${RESET} Diagnóstico DNS"
+    echo -e "  ${CYBER_GREEN}5)${RESET} Monitor de banda (iftop)"
+    echo -e "  ${CYBER_GREEN}6)${RESET} Status de VPN"
+    echo -e "  ${CYBER_RED}0)${RESET} Voltar"
+    echo
+    local choice
+    prime_prompt choice "Escolha [0-6]"
+    case "$choice" in
+      1) show_network_interfaces ;;
+      2) run_connection_test ;;
+      3) run_port_scan ;;
+      4) run_dns_diagnostics ;;
+      5) run_bandwidth_monitor ;;
+      6) check_vpn_status ;;
+      0|q|Q) return 0 ;;
+      *) prime_warn "Opção inválida." ;;
+    esac
+  done
 }

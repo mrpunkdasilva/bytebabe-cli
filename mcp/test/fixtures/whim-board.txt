@@ -1,0 +1,11 @@
+Board: Showing 8 of 8 rows, newest first, 0 connectors. (id: BOARDID123)
+Next page: fetch {"id":"BOARDID123","cursor":"abc","detail":"detailed","expand_groups":true,"limit":8}
+
+type,id,parentId,x,y,width,height,color,locked,text
+section,SEC1,,0,0,2000,2000,,false,Seção Teste (10 elements) [frameType: plain] [section: true] [deco: "fill"]
+shape:rect,E1,SEC1,100,100,100,100,Slate,false,event: interaction screenName: /home event_detail: clique_botao_[tipo] department: [area] info_detail: valor ex: teste [deco: "dashes"] [props: {"deco":"dashes","text_align":"left"}]
+icon,I1,SEC1,140,20,40,40,Red,false,[props: {"deco":"fill","icon_name":"check-circle-08"}]
+icon,I2,SEC1,180,20,40,40,Green,false,[props: {"deco":"fill","icon_name":"check-circle-08"}]
+shape:rect,E2,SEC1,400,100,100,100,Slate,false,event: screen_view screenName: /outra event_detail: abrir_tela
+shape:rect,LEG2,,6000,6000,100,100,Slate,false,event: interaction screenName: /legenda event_detail: exemplo_legenda
+icon,I3,,4900,4900,40,40,Red,false,[props: {"deco":"fill","icon_name":"check-circle-08"}]

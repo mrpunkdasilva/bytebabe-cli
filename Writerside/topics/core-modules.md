@@ -25,6 +25,7 @@ This is the published, source-verified module map for v1.8.0.
 | Dev tools | `devtools` | `dt`, `dev`, `term`, `atuin` | [Dev Tools](dev-tools.md) |
 | Agent | `agent` | — | [Agent](agent.md) |
 | MCP | `mcp` | — | [MCP](mcp.md) |
+| Whim | `whim` | — | [Whim](whim.md) |
 
 The complete command matrix is in [Command Reference](command-reference.md).
 Commands that existed only in old drafts (`auth`, `crypto`, `doctor`, top-level

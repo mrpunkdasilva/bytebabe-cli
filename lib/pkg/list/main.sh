@@ -1,116 +1,79 @@
 #!/bin/bash
+# shellcheck source=/dev/null
+source "${BASE_DIR}/lib/pkg/_common.sh"
 
-# Cores Cyberpunk
-CYBER_CYAN='\033[38;5;51m'
-CYBER_GREEN='\033[38;5;118m'
-CYBER_YELLOW='\033[38;5;227m'
-CYBER_PURPLE='\033[38;5;93m'
-CYBER_RED='\033[38;5;196m'
-NC='\033[0m'
-
-# Efeitos
-BOLD='\033[1m'
-RESET='\033[0m'
-
-# ASCII Art Header
-show_header() {
-  clear
-  echo -e "${CYBER_CYAN}"
-  echo -e " █▀ █▀▀ █▀█ █ █▀▄▀█ █▀▀ █▀▄ █▀▀ █▀█"
-  echo -e " ▄█ ██▄ █▀▄ █ █░▀░█ ██▄ █▄▀ ██▄ █▀▄"
-  echo -e "${CYBER_PURPLE}"
-  echo -e "╔════════════════════════════════════════╗"
-  echo -e "║   ${CYBER_CYAN}⚡ ${CYBER_YELLOW}CYBERWARE CATALOG v3.0 ${CYBER_PURPLE}⚡   ║"
-  echo -e "╚════════════════════════════════════════╝${NC}"
+show_list_help() {
+  prime_header "CYBERWARE CATALOG" "📋" "${CYBER_CYAN}"
+  prime_usage "list" "[--packages|--services] [--all]"
   echo
+  prime_section "OPÇÕES"
+  echo -e "  ${CYBER_GREEN}--packages${RESET}   Lista pacotes instalados (padrão)"
+  echo -e "  ${CYBER_GREEN}--services${RESET}   Lista serviços systemd em execução"
+  echo -e "  ${CYBER_GREEN}--all${RESET}        Mostra lista completa (sem truncar)"
+  prime_examples "list" "list --packages --all" "list --services"
 }
 
-# Lista pacotes instalados
 list_packages() {
-  echo -e "\n${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-  echo -e "${CYBER_CYAN}🔍 SCANNING INSTALLED CYBERWARE...${NC}\n"
+  local show_all="${1:-false}"
+  prime_header "CYBERWARE CATALOG" "📋" "${CYBER_CYAN}"
+  prime_section "Pacotes instalados"
+  local limit_cmd=(head -n 25)
+  $show_all && limit_cmd=(cat)
 
-  # Detecta o gerenciador de pacotes
   if command -v apt &>/dev/null; then
-    echo -e "${CYBER_YELLOW}APT PACKAGES:${NC}"
-    apt list --installed 2>/dev/null | head -n 20 | awk -F/ '{printf "%-40s %s\n", $1, "'${CYBER_GREEN}'✓ installed'${NC}'"}'
-
+    prime_info "Fonte: APT (dpkg)"
+    dpkg-query -W -f='  ${Package}\t${Version}\n' 2>/dev/null | "${limit_cmd[@]}" \
+      | awk -F'\t' '{printf "  \033[38;5;118m%-36s\033[0m \033[38;5;244m%s\033[0m\n", $1, $2}'
   elif command -v dnf &>/dev/null; then
-    echo -e "${CYBER_YELLOW}DNF PACKAGES:${NC}"
-    dnf list installed 2>/dev/null | head -n 20 | awk '{printf "%-40s %s\n", $1, "'${CYBER_GREEN}'✓ installed'${NC}'"}'
-
+    prime_info "Fonte: DNF/RPM"
+    rpm -qa --qf '  %{NAME}\t%{VERSION}-%{RELEASE}\n' 2>/dev/null | sort | "${limit_cmd[@]}" \
+      | awk -F'\t' '{printf "  \033[38;5;118m%-36s\033[0m \033[38;5;244m%s\033[0m\n", $1, $2}'
   elif command -v pacman &>/dev/null; then
-    echo -e "${CYBER_YELLOW}PACMAN PACKAGES:${NC}"
-    pacman -Q 2>/dev/null | head -n 20 | awk '{printf "%-40s %s\n", $1, "'${CYBER_GREEN}'✓ installed'${NC}'"}'
-
+    prime_info "Fonte: pacman"
+    pacman -Q 2>/dev/null | "${limit_cmd[@]}" \
+      | awk '{printf "  \033[38;5;118m%-36s\033[0m \033[38;5;244m%s\033[0m\n", $1, $2}'
   else
-    echo -e "${CYBER_RED}No supported package manager found!${NC}"
+    prime_err "Nenhum gerenciador de pacotes suportado encontrado."
+    return 1
   fi
 
-  echo -e "\n${CYBER_YELLOW}Use '--all' flag to see complete list${NC}"
-  echo -e "${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-}
-
-# Lista todos os pacotes (sem limitação)
-list_all_packages() {
-  echo -e "\n${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-  echo -e "${CYBER_CYAN}🔍 FULL CYBERWARE SCAN...${NC}\n"
-
-  if command -v apt &>/dev/null; then
-    apt list --installed 2>/dev/null | awk -F/ '{printf "%-40s %s\n", $1, "'${CYBER_GREEN}'✓ installed'${NC}'"}'
-
-  elif command -v dnf &>/dev/null; then
-    dnf list installed 2>/dev/null | awk '{printf "%-40s %s\n", $1, "'${CYBER_GREEN}'✓ installed'${NC}'"}'
-
-  elif command -v pacman &>/dev/null; then
-    pacman -Q 2>/dev/null | awk '{printf "%-40s %s\n", $1, "'${CYBER_GREEN}'✓ installed'${NC}'"}'
+  if ! $show_all; then
+    echo
+    prime_info "Mostrando os 25 primeiros. Use ${CYBER_CYAN}--all${RESET} para ver tudo."
   fi
-
-  echo -e "${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
 }
 
-# Lista serviços do sistema
 list_services() {
-  echo -e "\n${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-  echo -e "${CYBER_CYAN}🛠️ ACTIVE SYSTEM SERVICES:${NC}\n"
-
-  systemctl list-units --type=service --state=running --no-pager --no-legend | \
-  head -n 15 | \
-  awk '{printf "%-35s %s%s%s\n", $1, "'${CYBER_GREEN}'", "● running", "'${NC}'"}'
-
-  echo -e "\n${CYBER_YELLOW}Use '--all' flag to see inactive services${NC}"
-  echo -e "${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
+  prime_header "CYBERWARE CATALOG" "🛠️" "${CYBER_CYAN}"
+  prime_section "Serviços systemd em execução"
+  if ! command -v systemctl &>/dev/null; then
+    prime_err "systemctl não disponível neste sistema."
+    return 1
+  fi
+  systemctl list-units --type=service --state=running --no-pager --no-legend 2>/dev/null \
+    | awk '{printf "  \033[38;5;118m●\033[0m %-40s \033[38;5;244m%s\033[0m\n", $1, $4}' | head -n 30
+  echo
+  prime_info "Mostrando até 30 serviços ativos."
 }
 
-# Função principal
 run_list() {
-  show_header
-
-  case "$1" in
-    ""|"--packages")
-      if [[ "$2" == "--all" ]]; then
-        list_all_packages
-      else
-        list_packages
-      fi
-      ;;
-    "--services")
+  case "${1:-}" in
+    -h|--help) show_list_help; return 0 ;;
+    --services)
       list_services
       ;;
-    "--help"|*)
-      echo -e "${CYBER_YELLOW}${BOLD}USAGE:${RESET}"
-      echo -e "  ${CYBER_CYAN}list [OPTION]${NC}"
-      echo -e "\n${CYBER_YELLOW}${BOLD}OPTIONS:${RESET}"
-      echo -e "  ${CYBER_GREEN}--packages${NC}    List installed packages (default)"
-      echo -e "  ${CYBER_GREEN}--services${NC}    List running services"
-      echo -e "  ${CYBER_GREEN}--all${NC}        Show complete lists"
-      echo -e "\n${CYBER_YELLOW}${BOLD}EXAMPLES:${RESET}"
-      echo -e "  ${CYBER_CYAN}list --packages --all"
-      echo -e "  ${CYBER_CYAN}list --services${NC}"
+    --packages|"")
+      local show_all=false
+      [[ "${2:-}" == "--all" || "${1:-}" == "--all" ]] && show_all=true
+      list_packages "$show_all"
+      ;;
+    --all)
+      list_packages true
+      ;;
+    *)
+      prime_err "Opção desconhecida: $1"
+      show_list_help
+      return 1
       ;;
   esac
 }
-
-if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  run_list "$@"
-fi

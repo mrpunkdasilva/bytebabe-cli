@@ -9,7 +9,7 @@ Every command below is dispatched by `bin/bytebabe`. `bb` is a short alias for
 alias  hello  init  git  frontend  backend  spring  servers  db
 datavision|dv  edit|byteedit  ide  devtools  docker  prime|pm  gh|github
 azure|ado|az|azdo|azuredevops|azdevops|azuredev|azdev|azuredevop|azdevop|azuredevopshelp|azdevopshelp
-sonar|sq|sonarqube  agent  mcp  flux
+sonar|sq|sonarqube  agent  mcp  flux  whim
 --version|-v  help|h|--help|-h
 ```
 
@@ -181,6 +181,17 @@ bytebabe sonar help|version
 bytebabe agent init|update|status|remove|help
 bytebabe mcp status
 bytebabe mcp help
+```
+
+## Whim (Whimsical tracking map)
+
+```bash
+bytebabe whim status
+bytebabe whim use <url|id>
+bytebabe whim list [--section <texto>] [--all] [--refresh]
+bytebabe whim show <n|id> [--refresh]
+bytebabe whim prompt [--out <arquivo>] [--refresh]
+bytebabe whim help
 ```
 
 ## Aliases and help

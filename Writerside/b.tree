@@ -49,6 +49,7 @@
         <toc-element topic="dev-tools.md"/>
         <toc-element topic="agent.md"/>
         <toc-element topic="mcp.md"/>
+        <toc-element topic="whim.md"/>
     </toc-element>
 
     <!-- Platform notes -->

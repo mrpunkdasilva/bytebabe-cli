@@ -61,7 +61,7 @@ Em versões antigas do opencode, as chaves ficam diretamente sob `mcp` (sem `ser
 
 Uma tool por módulo da CLI, todas com o prefixo `bytebabe_`:
 
-`hello`, `init`, `alias`, `frontend`, `backend`, `spring`, `servers`, `db`, `datavision`, `edit`, `ide`, `devtools`, `docker`, `prime`, `gh`, `azure`, `sonar`, `agent`, `flux`, `help`, `version`.
+`hello`, `init`, `alias`, `frontend`, `backend`, `spring`, `servers`, `db`, `datavision`, `edit`, `ide`, `devtools`, `docker`, `prime`, `gh`, `azure`, `sonar`, `agent`, `flux`, `whim`, `help`, `version`.
 
 Além delas:
 

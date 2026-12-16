@@ -8,6 +8,18 @@ All notable changes to ByteBabe CLI will be documented in this cyberpunk-styled 
 
 ## [Unreleased]
 
+### Added
+- Módulo `bytebabe whim`: lê um board de taqueamento do Whimsical via MCP remoto e lista eventos com check vermelho (`check-circle-08`), com `status`, `use <url|id>`, `list [--section] [--all] [--refresh]`, `show <n|id>`, `prompt [--out]` e `help`
+- `mcp/src/whim-client.js`: cliente MCP com paginação por cursor, parsers CSV/annotations, associação de check ao evento mais próximo na mesma seção e renderer Markdown; separa eventos/checks fora de seções (`outsideEvents`/`outsideChecks`) para não contar legendas como pendentes
+- `bytebabe whim prompt` gera um Markdown único com resumo, pendentes e detalhes completos, grava com permissão `600` e copia para o clipboard quando disponível
+- Config/cache do `whim` em `~/.config/bytebabe/whim.json` e `~/.cache/bytebabe/whim/`, com escrita atômica e permissão `600`; auth via `WHIM_ACCESS_TOKEN`, `WHIM_AUTH_FILE` ou auth do opencode
+- Ferramenta `bytebabe_whim` no catálogo MCP
+- Spec `spec/modules/whim.md`, cenário BDD, change SDD, tópico Writerside, README e testes com fixture (`mcp/test/whim.test.js`)
+
+### Fixed
+- `whim status` não pagina mais o board inteiro: usa `maxPages: 1` e responde sem rede quando o board ainda não está configurado
+- A associação de checks não produz mais `NaN`: eventos passaram a carregar `width`/`height` para o cálculo de centro
+
 ## [1.8.0] - 2026-11-28
 
 ### Added

@@ -16,6 +16,7 @@
 | Azure | `commands/azure/main.sh` | [azure.md](azure.md) | Beta |
 | Agent | `commands/agent/main.sh` | [agent.md](agent.md) | Estável |
 | MCP | `mcp/src/index.js`, `commands/mcp/main.sh` | [mcp.md](mcp.md) | Beta |
+| Whim | `commands/whim/main.sh`, `mcp/src/whim-client.js` | [whim.md](whim.md) | Beta |
 | Sonar | `commands/sonar/main.sh` | [sonar.md](sonar.md) | Beta |
 
 ## Como interpretar

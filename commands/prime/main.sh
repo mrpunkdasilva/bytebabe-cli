@@ -1,161 +1,174 @@
 #!/bin/bash
 
-# Importa módulos
-source "${BASE_DIR}/lib/core/colors.sh"
-source "${BASE_DIR}/lib/core/helpers.sh"
-source "${BASE_DIR}/lib/utils/headers.sh"
+# Prime — package/sistema (source-safe, chamado via bin/bytebabe -> run_command)
 
+# shellcheck source=/dev/null
+source "${BASE_DIR}/lib/pkg/_common.sh"
 
-### █▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀█
-### █▓▒░ MAIN DISPATCHER ░▒▓█
-### █▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄█
+show_prime_help() {
+  prime_header "PRIME • PACKAGE UNIVERSAL" "📦" "${CYBER_CYAN}"
+  echo -e "${CYBER_BLUE}USO:${RESET}"
+  echo -e "  prime ${CYBER_GREEN}<comando>${RESET} [opções]"
+  echo
+  prime_section "COMANDOS"
+  echo -e "  ${CYBER_GREEN}install, in, i${RESET}      Instala pacotes (apt/dnf/pacman/flatpak)"
+  echo -e "  ${CYBER_GREEN}upgrade, up${RESET}         Atualiza sistema e pacotes"
+  echo -e "  ${CYBER_GREEN}remove, rm, purge${RESET}   Remove/purga pacotes"
+  echo -e "  ${CYBER_GREEN}scan${RESET}                Auditoria e varredura de sistema/segurança"
+  echo -e "  ${CYBER_GREEN}firewall, fw${RESET}        Detecta e gerencia firewall"
+  echo -e "  ${CYBER_GREEN}quarantine, q${RESET}       Isola/analisa arquivos suspeitos"
+  echo -e "  ${CYBER_GREEN}clean${RESET}               Limpa caches e resíduos"
+  echo -e "  ${CYBER_GREEN}backup${RESET}              Cria/restaura backups (.tar.gz)"
+  echo -e "  ${CYBER_GREEN}network, net${RESET}        Diagnóstico de rede"
+  echo -e "  ${CYBER_GREEN}log${RESET}                 Logs do sistema/serviços"
+  echo -e "  ${CYBER_GREEN}service, svc${RESET}        Controle de serviços systemd"
+  echo -e "  ${CYBER_GREEN}list, ls${RESET}            Lista pacotes/serviços instalados"
+  echo -e "  ${CYBER_GREEN}info${RESET}                Informações de um pacote"
+  echo -e "  ${CYBER_GREEN}stats${RESET}               Estatísticas/vitais do sistema"
+  echo -e "  ${CYBER_GREEN}sysinfo, sys${RESET}        Informações gerais do sistema"
+  echo -e "  ${CYBER_GREEN}neo${RESET}                 Modo Matrix (easter egg)"
+  echo
+  prime_examples "install docker" "upgrade" "scan system --report" "firewall status" "stats --all"
+  echo
+  echo -e "${CYBER_GRAY}Use ${CYBER_CYAN}prime <comando> --help${CYBER_GRAY} para ajuda detalhada.${RESET}"
+}
 
 main() {
-case $1 in
-  # 📦 PACKAGE MANAGEMENT
-  upgrade|up)
-    shift
-    source "$BASE_DIR/lib/pkg/upgrade/main.sh"
-    show_header_custom "SYSTEM ENHANCEMENT PROTOCOL" "🔄" "${CYBER_GREEN}"
-    run_upgrade "$@"
-    ;;
+  case "${1:-}" in
+    upgrade|up)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/upgrade/main.sh"
+      run_upgrade "$@"
+      ;;
 
-  install|in|i)
-    shift
-    source "$BASE_DIR/lib/pkg/install/main.sh"
-    show_header_custom "CYBERWARE INSTALLATION" "⚡" "${CYBER_BLUE}"
-    run_install "$@"
-    ;;
+    install|in|i)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/install/main.sh"
+      run_install "$@"
+      ;;
 
-  remove|rm|purge)
-    shift
-    source "$BASE_DIR/lib/pkg/remove/main.sh"
-    if [[ "$1" == "--help" || "$1" == "-h" ]]; then
-      show_remove_help
-    else
-      if [[ "$0" == *"purge"* ]]; then
+    remove|rm|purge)
+      local _cmd="$1"; shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/remove/main.sh"
+      if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
+        show_remove_help
+      elif [[ "$_cmd" == "purge" ]]; then
         run_remove --purge "$@"
       else
         run_remove "$@"
       fi
-    fi
-    ;;
+      ;;
 
-  # 🛡️ SECURITY SUITE
-  scan)
-    shift
-    source "$BASE_DIR/lib/pkg/scan/main.sh"
-    run_scan "$@"
-    ;;
+    scan)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/scan/main.sh"
+      run_scan "$@"
+      ;;
 
-  firewall|fw)
-    shift
-    source "$BASE_DIR/lib/pkg/firewall/main.sh"
-    show_header_custom "     NETWORK FIREWALL" "🛡️" "${CYBER_PURPLE}"
-    run_firewall "$@"
-    ;;
+    firewall|fw)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/firewall/main.sh"
+      run_firewall "$@"
+      ;;
 
-  quarantine|q)
-    shift
-    source "$BASE_DIR/lib/pkg/quarantine/main.sh"
-    run_quarantine "$@"
-    ;;
+    quarantine|q)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/quarantine/main.sh"
+      run_quarantine "$@"
+      ;;
 
-  # 🛠️ SYSTEM UTILITIES
-  clean)
-    shift
-    source "$BASE_DIR/lib/pkg/clean/main.sh"
-    show_header_custom "SYSTEM PURGE" "🧹" "${CYBER_BLUE}"
-    if [[ "$1" == "--help" || "$1" == "-h" ]]; then
-      show_clean_help
-    else
+    clean)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/clean/main.sh"
       run_clean "$@"
-    fi
-    ;;
+      ;;
 
-  backup)
-    shift
-    source "$BASE_DIR/lib/pkg/backup/main.sh"
-    run_backup "$@"
-    ;;
+    backup)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/backup/main.sh"
+      run_backup "$@"
+      ;;
 
-  # 🌐 NETWORK MODULE
-  network|net)
-    shift
-    source "$BASE_DIR/lib/pkg/network/main.sh"
-    run_network "$@"
-    ;;
+    network|net)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/network/main.sh"
+      run_network "$@"
+      ;;
 
-  # 📜 LOG MODULE
-  log)
-    shift
-    source "$BASE_DIR/lib/pkg/log/main.sh"
-    run_log "$@"
-    ;;
+    log)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/log/main.sh"
+      run_log "$@"
+      ;;
 
-  # ⚙️ SERVICE CONTROL
-  service|svc)
-    shift
-    source "$BASE_DIR/lib/pkg/service/main.sh"
-    if [[ $# -eq 0 ]]; then
-      interactive_mode
-    else
-      direct_mode "$@"
-    fi
-    ;;
+    service|svc)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/service/main.sh"
+      if [[ $# -eq 0 ]]; then
+        interactive_mode
+      else
+        direct_mode "$@"
+      fi
+      ;;
 
-  # ℹ️ SYSTEM INFO
-  list|ls)
-    shift
-    source "$BASE_DIR/lib/pkg/list/main.sh"
-    run_list "$@"
-    ;;
+    list|ls)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/list/main.sh"
+      run_list "$@"
+      ;;
 
-  info)
-    shift
-    source "$BASE_DIR/lib/pkg/info/main.sh"
-    run_info "$@"
-    ;;
+    info)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/info/main.sh"
+      run_info "$@"
+      ;;
 
-  stats)
-    shift
-    source "$BASE_DIR/lib/pkg/stats/main.sh"
-    show_header_custom "SYSTEM VITALS" "📊" "${CYBER_PURPLE}"
-    run_stats "$@"
-    ;;
+    stats)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/stats/main.sh"
+      run_stats "$@"
+      ;;
 
-  sysinfo|sys)
-    shift
-    source "$BASE_DIR/lib/pkg/sysinfo/main.sh"
-    run_sysinfo "$@"
-    ;;
+    sysinfo|sys)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/sysinfo/main.sh"
+      run_sysinfo "$@"
+      ;;
 
-  # 🆘 HELP SYSTEM
-  help|--help|-h)
-    show_help
-    ;;
-
-  # 🎮 EASTER EGG
-  neo)
-    shift
-    source "$BASE_DIR/lib/pkg/neo/main.sh"
-    show_header_custom "RED PILL ACTIVATED" "💊" "${CYBER_RED}"
-    if [[ "$1" == "--help" || "$1" == "-h" ]]; then
-      show_neo_help
-    else
+    neo)
+      shift
+      # shellcheck source=/dev/null
+      source "$BASE_DIR/lib/pkg/neo/main.sh"
       run_neo_mode "$@"
-    fi
-    ;;
+      ;;
 
-  *)
-    show_invalid_command_prime "$1"
-    return 1
-    ;;
-esac
+    help|--help|-h|"")
+      show_prime_help
+      ;;
 
-return 0
+    *)
+      prime_err "Comando prime desconhecido: $1"
+      echo -e "${CYBER_GRAY}Use ${CYBER_CYAN}prime help${CYBER_GRAY} para ver os comandos.${RESET}"
+      return 1
+      ;;
+  esac
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-    main "$@"
+  main "$@"
 fi

@@ -107,9 +107,15 @@ Every command listed below is accepted by `bytebabe <module> ...`; `bb` is the s
 
 ### 🔌 MCP Server
 - Exposes every CLI module to AI assistants through the Model Context Protocol (stdio).
-- Tools: `bytebabe_hello`, `bytebabe_init`, `bytebabe_alias`, `bytebabe_frontend`, `bytebabe_backend`, `bytebabe_spring`, `bytebabe_servers`, `bytebabe_db`, `bytebabe_datavision`, `bytebabe_edit`, `bytebabe_ide`, `bytebabe_devtools`, `bytebabe_docker`, `bytebabe_prime`, `bytebabe_gh`, `bytebabe_azure`, `bytebabe_sonar`, `bytebabe_agent`, `bytebabe_flux`, `bytebabe_help`, `bytebabe_version`, `bytebabe_run`.
+- Tools: `bytebabe_hello`, `bytebabe_init`, `bytebabe_alias`, `bytebabe_frontend`, `bytebabe_backend`, `bytebabe_spring`, `bytebabe_servers`, `bytebabe_db`, `bytebabe_datavision`, `bytebabe_edit`, `bytebabe_ide`, `bytebabe_devtools`, `bytebabe_docker`, `bytebabe_prime`, `bytebabe_gh`, `bytebabe_azure`, `bytebabe_sonar`, `bytebabe_agent`, `bytebabe_flux`, `bytebabe_whim`, `bytebabe_help`, `bytebabe_version`, `bytebabe_run`.
 - `bytebabe mcp`: `status`, `help`; catalog available as the `bytebabe://modules` MCP resource.
 - Allowlisted commands, `spawn` without shell, timeouts and capped output.
+
+### 🗺️ Whimsical Tracking Map (Whim Module)
+- `whim`: `status`, `use <url|id>`, `list [--section <texto>] [--all] [--refresh]`, `show <n|id> [--refresh]`, `prompt [--out <arquivo>] [--refresh]`, `help`.
+- Reads a Whimsical board through the remote MCP server; a red `check-circle-08` next to an event marks a tracking gap.
+- `prompt` writes one Markdown file (default `.bytebabe/whim/taqueamentos.md`, mode `600`) and copies it to the clipboard.
+- Requires Node.js 18+, `jq` and Whimsical MCP auth (`WHIM_ACCESS_TOKEN`, `WHIM_AUTH_FILE` or the opencode auth file).
 
 ### 📊 Code Quality (Sonar Module)
 - `sonar` (`sq`, `sonarqube`): `login`, `project/proj`, `pr/pull`, `overview/resumo/painel/ov`, `issues`, `show/issue`, `rule`, `rules`, `metrics`, `gate`, `hotspots`, `help`, `version`.
@@ -755,7 +761,7 @@ bytebabe_backend     bytebabe_spring      bytebabe_servers     bytebabe_db
 bytebabe_datavision  bytebabe_edit        bytebabe_ide         bytebabe_devtools
 bytebabe_docker      bytebabe_prime       bytebabe_gh          bytebabe_azure
 bytebabe_sonar       bytebabe_agent       bytebabe_flux        bytebabe_help
-bytebabe_version     bytebabe_run
+bytebabe_whim        bytebabe_version     bytebabe_run
 ```
 
 Every tool accepts `args` (string array), plus optional `cwd`, `stdin` and
@@ -776,6 +782,31 @@ default so interactive confirmations cancel safely. Output is capped at 512 KiB
 with ANSI codes stripped, and destructive commands still require the usual
 confirmation inside the CLI. See [`mcp/README.md`](mcp/README.md) for the full
 tool list and client options.
+
+### 🗺️ Whimsical Tracking Map
+
+`whim` reads a Whimsical board through the remote MCP server and turns red
+tracking checks into an actionable list. Authenticate once (for opencode,
+`opencode mcp auth whimsical`) or export `WHIM_ACCESS_TOKEN`.
+
+```bash
+bytebabe whim status
+bytebabe whim use "https://whimsical.com/mutant753/b2x-app-suporte-recarga-5-0-2-nivel-v2-MseQPFsBQHximsFCUcgXw8"
+bytebabe whim list
+bytebabe whim list --section Sucesso
+bytebabe whim list --all
+bytebabe whim show 1
+bytebabe whim show <event-id>
+bytebabe whim prompt
+bytebabe whim prompt --out .bytebabe/whim/taqueamentos.md --refresh
+```
+
+A pending event is a `shape:*` event whose nearest red `check-circle-08` sits in
+the same section. Events and checks outside any section (legends/samples) are
+kept in separate lists and never counted as pending. `prompt` writes one
+Markdown file with the summary, pending checklist and full event details, then
+copies it to the clipboard when `wl-copy`, `xclip`, `xsel`, `pbcopy` or
+`clip.exe` is available.
 
 ### 📊 Code Quality (SonarQube)
 Credentials are required for every query: run `bytebabe sonar login` once
@@ -928,6 +959,7 @@ bytebabe -v
 | `prime` | `pm` | `help`, `install\|in\|i`, `upgrade\|up`, `remove\|rm\|purge`, `scan`, `firewall\|fw`, `quarantine\|q`, `clean`, `backup`, `network\|net`, `log`, `service\|svc`, `list\|ls`, `info`, `stats`, `sysinfo\|sys`, `neo` |
 | `agent` | — | `help`, `init`, `update`, `status`, `remove` |
 | `mcp` | — | `help`, `status`; MCP tools `bytebabe_<module>` and `bytebabe_run` |
+| `whim` | — | `help`, `status`, `use <url\|id>`, `list [--section <texto>\|--all\|--refresh]`, `show <n\|id> [--refresh]`, `prompt [--out <arquivo>\|--refresh]` |
 | `help` | `h`, `-h`, `--help` | global command help |
 | `--version` | `-v` | version, OS, shell and uptime |
 

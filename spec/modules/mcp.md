@@ -15,7 +15,7 @@ Expor todos os módulos da CLI ByteBabe como ferramentas MCP sobre stdio, permit
 
 ### Ferramentas expostas
 
-`bytebabe_<modulo>` para `hello`, `init`, `alias`, `frontend`, `backend`, `spring`, `servers`, `db`, `datavision`, `edit`, `ide`, `devtools`, `docker`, `prime`, `gh`, `azure`, `sonar`, `agent`, `flux`, `help` e `version`. Também `bytebabe_run` (qualquer módulo ou alias) e o recurso `bytebabe://modules`.
+`bytebabe_<modulo>` para `hello`, `init`, `alias`, `frontend`, `backend`, `spring`, `servers`, `db`, `datavision`, `edit`, `ide`, `devtools`, `docker`, `prime`, `gh`, `azure`, `sonar`, `agent`, `flux`, `whim`, `help` e `version`. Também `bytebabe_run` (qualquer módulo ou alias) e o recurso `bytebabe://modules`.
 
 ## Contratos
 

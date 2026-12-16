@@ -154,6 +154,27 @@ export const modules = [
     description: 'Cliente HTTP: get, post, put, delete e server. Use stdin ou argumentos para o corpo da requisição.',
     examples: [['get', 'https://api.github.com/zen'], ['post', 'http://localhost:8000/items', '{"name":"x"}', '--header', 'Content-Type: application/json']],
   },
+  {
+    name: 'whim',
+    aliases: [],
+    title: 'ByteBabe whim',
+    description: 'Mapa de taqueamento do Whimsical: status, use, list, show, prompt e help. Requer autenticação MCP.',
+    examples: [['status'], ['list'], ['prompt', '--out', '.bytebabe/whim/taqueamentos.md']],
+  },
+  {
+    name: 'ship',
+    aliases: [],
+    title: 'ByteBabe ship',
+    description: 'Prepara a entrega: detecta stack, varre segredos, roda checks, gera draft de PR e opcionalmente faz commit/push/PR.',
+    examples: [['--dry-run'], ['--check', 'smoke:npm run smoke'], ['--commit', '--push', '--pr', '--yes']],
+  },
+  {
+    name: 'doctor',
+    aliases: [],
+    title: 'ByteBabe doctor',
+    description: 'Diagnostica ambiente, Git, projeto, Docker, auth, portas e MCP; --fix corrige apenas permissões seguras.',
+    examples: [['--help'], ['--only', 'sistema'], ['--fix', '--only', 'cli'], ['--json']],
+  },
 ];
 
 export const specialTools = [

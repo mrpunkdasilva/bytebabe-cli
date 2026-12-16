@@ -1,183 +1,323 @@
 #!/bin/bash
-source "${BASE_DIR}/lib/core/colors.sh"
-source "${BASE_DIR}/lib/core/helpers.sh"
+# shellcheck source=/dev/null
+source "${BASE_DIR}/lib/pkg/_common.sh"
 
-# Cores Cyberpunk
-CYBER_RED='\033[38;5;196m'
-CYBER_GREEN='\033[38;5;46m'
-CYBER_BLUE='\033[38;5;45m'
-CYBER_YELLOW='\033[38;5;226m'
-CYBER_PURPLE='\033[38;5;129m'
-CYBER_CYAN='\033[38;5;51m'
-RESET='\033[0m'
+# stdin do seletor (fd 3) preservado; usado por _prime_fd3_alive
+_prime_install_stdin=""
 
-show_header() {
-  clear
-  echo -e "${CYBER_BLUE}╔═══════════════════════════════════════╗${RESET}"
-  echo -e "  ${CYBER_GREEN}BYTEBABE INSTALL ${CYBER_PURPLE}» ${CYBER_CYAN}Package management system${RESET} "
-  echo -e "${CYBER_BLUE}╚═══════════════════════════════════════╝${RESET}"
+_prime_fd3_alive() {
+  [[ -n "$_prime_install_stdin" ]] || return 1
+  local flags
+  flags=$(fcntl -F GETFL 3 2>/dev/null) || return 1
+  (( (16#$flags & 3) != 1 ))
+}
+
+_prime_menu_open_stdin() {
+  local _dup_status=0
+  _prime_install_stdin=""
+
+  if [[ -r /dev/tty ]]; then
+    exec 3</dev/tty 2>/dev/null
+    _dup_status=$?
+    if [[ $_dup_status -eq 0 ]] && _prime_fd3_alive; then
+      _prime_install_stdin="/dev/tty"
+      return 0
+    fi
+    exec 3<&- 2>/dev/null || true
+  fi
+
+  if [[ -t 0 ]]; then
+    exec 3<&0 2>/dev/null
+    _dup_status=$?
+    if [[ $_dup_status -eq 0 ]] && _prime_fd3_alive; then
+      _prime_install_stdin="&0"
+      return 0
+    fi
+    exec 3<&- 2>/dev/null || true
+  fi
+
+  if [[ -r /dev/tty && -w /dev/tty ]]; then
+    exec 3<>/dev/tty 2>/dev/null
+    _dup_status=$?
+    if [[ $_dup_status -eq 0 ]] && _prime_fd3_alive; then
+      _prime_install_stdin="/dev/tty(rw)"
+      return 0
+    fi
+    exec 3<&- 2>/dev/null || true
+  fi
+
+  if [[ -r /proc/$$/fd/0 ]] && exec 3</proc/$$/fd/0 2>/dev/null && _prime_fd3_alive; then
+    _prime_install_stdin="/proc/$$/fd/0"
+    return 0
+  fi
+  exec 3<&- 2>/dev/null || true
+  return 1
+}
+
+_prime_menu_close_stdin() {
+  exec 3<&- 2>/dev/null || true
+  _prime_install_stdin=""
+}
+
+show_install_help() {
+  prime_header "CYBERWARE INSTALLATION" "⚡" "${CYBER_BLUE}"
+  prime_usage "install" "<pacote...>"
   echo
+  prime_section "OPÇÕES"
+  echo -e "  ${CYBER_GREEN}-h, --help${RESET}   Mostra esta ajuda"
+  prime_examples "install docker" "install vlc gimp" "in firefox"
+  echo
+  echo -e "${CYBER_GRAY}Tenta Flatpak (flathub) primeiro; fallback para apt/dnf/pacman.${RESET}"
 }
 
 ensure_flatpak() {
-  if ! command -v flatpak &>/dev/null; then
-    echo -e "${CYBER_YELLOW}» Installing Flatpak...${RESET}"
-
-    if command -v apt &>/dev/null; then
-      sudo apt install -y flatpak
-      flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-    elif command -v dnf &>/dev/null; then
-      sudo dnf install -y flatpak
-      flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-    elif command -v pacman &>/dev/null; then
-      sudo pacman -S --noconfirm flatpak
-      flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-    else
-      echo -e "${CYBER_RED}✖ Cannot install Flatpak automatically${RESET}"
-      return 1
-    fi
-
-    echo -e "${CYBER_GREEN}✓ Flatpak installed successfully${RESET}"
+  if command -v flatpak &>/dev/null; then
+    return 0
   fi
-  return 0
+  prime_warn "Flatpak não encontrado. Instalando..."
+  if command -v apt &>/dev/null; then
+    sudo apt install -y flatpak && flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+  elif command -v dnf &>/dev/null; then
+    sudo dnf install -y flatpak && flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+  elif command -v pacman &>/dev/null; then
+    sudo pacman -S --noconfirm flatpak && flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+  else
+    prime_err "Não foi possível instalar Flatpak automaticamente."
+    return 1
+  fi
+  local rc=$?
+  if [[ $rc -eq 0 ]]; then
+    prime_ok "Flatpak instalado."
+  else
+    prime_err "Falha ao instalar Flatpak."
+  fi
+  return "$rc"
 }
 
 install_package() {
   local pkg="$1"
-  echo -e "${CYBER_BLUE}» Installing ${pkg}...${RESET}"
+  prime_step "Instalando ${CYBER_CYAN}${pkg}${RESET}..."
 
-  # Try Flatpak first
   if command -v flatpak &>/dev/null; then
     if flatpak install -y flathub "$pkg" 2>/dev/null; then
-      echo -e "${CYBER_GREEN}✓ Installed via Flatpak${RESET}"
+      prime_ok "${pkg} instalado via Flatpak."
       return 0
     fi
   fi
 
-  # Fallback to native package manager
   if command -v apt &>/dev/null; then
-    sudo apt install -y "$pkg" && return 0
+    sudo apt install -y "$pkg" && { prime_ok "${pkg} instalado via APT."; return 0; }
   elif command -v dnf &>/dev/null; then
-    sudo dnf install -y "$pkg" && return 0
+    sudo dnf install -y "$pkg" && { prime_ok "${pkg} instalado via DNF."; return 0; }
   elif command -v pacman &>/dev/null; then
-    sudo pacman -S --noconfirm "$pkg" && return 0
+    sudo pacman -S --noconfirm "$pkg" && { prime_ok "${pkg} instalado via pacman."; return 0; }
   fi
 
-  echo -e "${CYBER_RED}✖ Failed to install ${pkg}${RESET}"
+  prime_err "Falha ao instalar ${pkg}."
   return 1
 }
 
 show_installed_packages() {
-  show_header
-  echo -e "${CYBER_PURPLE}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${RESET}"
-  echo -e "${CYBER_CYAN}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ INSTALLED PACKAGES ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${RESET}"
-  echo -e "${CYBER_PURPLE}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${RESET}"
-  echo
-
-  # Flatpak packages
-  echo -e "${CYBER_BLUE}╔══════════════════════════════════════════════════════════════════════╗${RESET}"
-  echo -e "${CYBER_BLUE}║ ${CYBER_GREEN}»»»»»»»»»»»»»»»»»»» ${CYBER_YELLOW}FLATPAK APPLICATIONS ${CYBER_GREEN}«««««««««««««««««««${CYBER_BLUE} ${RESET}"
-  echo -e "${CYBER_BLUE}╠══════════════════════════════════════════════════════════════════════╣${RESET}"
-
+  prime_header "PACOTES INSTALADOS" "📦" "${CYBER_CYAN}"
+  prime_divider
+  prime_section "FLATPAK (apps)"
   if command -v flatpak &>/dev/null; then
-    flatpak list --app --columns=name,application | while read -r line; do
-      name=$(echo "$line" | awk '{print $1}')
-      appid=$(echo "$line" | awk '{print $2}')
-      echo -e "${CYBER_BLUE} ${CYBER_CYAN}▪ ${CYBER_GREEN}$(printf "%-30s" "$name") ${CYBER_PURPLE}→ ${CYBER_YELLOW}$appid${CYBER_BLUE} ${RESET}"
-    done | head -10
+    flatpak list --app --columns=name,application 2>/dev/null | head -15 | while read -r name appid; do
+      [[ -z "$name" ]] && continue
+      printf "  ${CYBER_GREEN}%-30s${RESET} ${CYBER_GRAY}%s${RESET}\n" "$name" "$appid"
+    done
   else
-    echo -e "${CYBER_BLUE} ${CYBER_RED} Flatpak not installed ${CYBER_BLUE}${RESET}"
+    prime_warn "Flatpak não instalado."
   fi
-  echo -e "${CYBER_BLUE}╚══════════════════════════════════════════════════════════════════════╝${RESET}"
-  echo
 
-  # Native packages
-  echo -e "${CYBER_PURPLE}╔══════════════════════════════════════════════════════════════════════╗${RESET}"
-  echo -e "${CYBER_PURPLE}║ ${CYBER_GREEN}»»»»»»»»»»»»»»»»»» ${CYBER_YELLOW}NATIVE PACKAGES ${CYBER_GREEN}««««««««««««««««««${CYBER_PURPLE} ${RESET}"
-  echo -e "${CYBER_PURPLE}╠══════════════════════════════════════════════════════════════════════╣${RESET}"
-
+  prime_section "PACOTES NATIVOS (top 10)"
   if command -v apt &>/dev/null; then
-    echo -e "${CYBER_PURPLE}║ ${CYBER_CYAN}Status${RESET} | ${CYBER_CYAN}Name${RESET}${CYBER_PURPLE} ${RESET}"
-    dpkg --list | while read -r line; do
-      status=$(echo "$line" | awk '{print $1}')
-      pkg=$(echo "$line" | awk '{print $2}')
-      version=$(echo "$line" | awk '{print $3}')
-      arch=$(echo "$line" | awk '{print $4}')
-
-      # Color coding based on status
-      case $status in
-        "ii") status_color="${CYBER_GREEN}✓${RESET}" ;;
-        "iF") status_color="${CYBER_RED}✖${RESET}" ;;
-        *) status_color="${CYBER_YELLOW}?${RESET}" ;;
-      esac
-
-      echo -e "${CYBER_PURPLE}║ ${status_color} ${CYBER_CYAN}$(printf "%-6s" "$status") ${CYBER_GREEN}$(printf "%-4s" "$pkg") ${CYBER_YELLOW}$version ${CYBER_PINK}$arch${CYBER_PURPLE} ${RESET}"
-    done | head -10
+    dpkg --list 2>/dev/null | awk '/^ii/ {printf "  \033[38;5;118m%-32s\033[0m \033[38;5;244m%s\033[0m\n", $2, $3}' | head -10
   elif command -v dnf &>/dev/null; then
-    dnf list installed | while read -r line; do
-      pkg=$(echo "$line" | awk '{print $1}')
-      version=$(echo "$line" | awk '{print $2}')
-      repo=$(echo "$line" | awk '{print $3}')
-      echo -e "${CYBER_PURPLE}║ ${CYBER_GREEN}$(printf "%-40s" "$pkg") ${CYBER_YELLOW}$version ${CYBER_PINK}($repo)${CYBER_PURPLE} ${RESET}"
-    done | head -10
+    dnf list installed 2>/dev/null | awk 'NR>1 {printf "  \033[38;5;118m%-32s\033[0m \033[38;5;244m%s\033[0m\n", $1, $2}' | head -10
   elif command -v pacman &>/dev/null; then
-    pacman -Q | while read -r line; do
-      pkg=$(echo "$line" | awk '{print $1}')
-      version=$(echo "$line" | awk '{print $2}')
-      echo -e "${CYBER_PURPLE}║ ${CYBER_GREEN}$(printf "%-40s" "$pkg") ${CYBER_YELLOW}$version${CYBER_PURPLE} ${RESET}"
-    done | head -10
+    pacman -Q 2>/dev/null | awk '{printf "  \033[38;5;118m%-32s\033[0m \033[38;5;244m%s\033[0m\n", $1, $2}' | head -10
   else
-    echo -e "${CYBER_PURPLE}║ ${CYBER_RED} Unsupported package manager ${CYBER_PURPLE}║${RESET}"
+    prime_warn "Gerenciador nativo não detectado."
   fi
-  echo -e "${CYBER_PURPLE}╚══════════════════════════════════════════════════════════════════════╝${RESET}"
+  prime_divider
+}
+
+show_installable_flatpak() {
+  prime_header "CYBERWARE INSTALLATION" "⚡" "${CYBER_BLUE}"
+  prime_step "Buscando apps disponíveis no Flathub (top 15)..."
   echo
+  if command -v flatpak &>/dev/null; then
+    flatpak remote-ls --app flathub --columns=name,application 2>/dev/null | sort | head -15 \
+      | awk '{name=$1; $1=""; app=$0; gsub(/^ +/,"",app); printf "  \033[38;5;118m%-28s\033[0m \033[38;5;244m%s\033[0m\n", name, app}'
+  else
+    prime_warn "Flatpak não instalado; não é possível listar o Flathub."
+  fi
+  echo
+}
 
-  # Footer
-  echo -e "${CYBER_BLUE}╔══════════════════════════════════════════════════════════════════════╗${RESET}"
-  echo -e "${CYBER_BLUE}║ ${CYBER_CYAN}»»»» ${CYBER_PINK}Press ${CYBER_GREEN}ENTER ${CYBER_PINK}to continue or ${CYBER_RED}Q ${CYBER_PINK}to quit ${CYBER_CYAN}««««${CYBER_BLUE} ${RESET}"
-  echo -e "${CYBER_BLUE}╚══════════════════════════════════════════════════════════════════════╝${RESET}"
+choose_install_mode() {
+  local options=("Buscar no Flathub (recomendado)" "Listar instalados" "Sair")
+  local selected=0 key
 
-  read -n 1 -s input
-  [[ "$input" == "q" ]] && return 1
+  echo -e "${CYBER_CYAN}Use ↑↓/j/k para navegar, Enter para selecionar, q para sair.${RESET}" >&2
+  while true; do
+    local i=0
+    for opt in "${options[@]}"; do
+      if [[ $i -eq $selected ]]; then
+        printf "\r\033[K  ${CYBER_GREEN}▸ %s${RESET}\n" "$opt" >&2
+      else
+        printf "\r\033[K  ${CYBER_GRAY}  %s${RESET}\n" "$opt" >&2
+      fi
+      ((i++))
+    done
+
+    if ! IFS= read -rsn1 key <&3; then
+      printf '\033[%dA\r\033[J' "${#options[@]}" >&2
+      printf 'list\n'
+      return 0
+    fi
+    if [[ "$key" == $'\x1b' ]]; then
+      local _r1 _r2
+      IFS= read -rsn1 -t 0.2 _r1 <&3 || _r1=""
+      IFS= read -rsn1 -t 0.2 _r2 <&3 || _r2=""
+      key+="${_r1}${_r2}"
+    fi
+
+    case "$key" in
+      $'\x1b[A'|k) ((selected = (selected - 1 + ${#options[@]}) % ${#options[@]})) ;;
+      $'\x1b[B'|j) ((selected = (selected + 1) % ${#options[@]})) ;;
+      '') printf '\033[%dA\r\033[J' "${#options[@]}" >&2
+          case $selected in
+            0) printf 'search\n' ;; 1) printf 'list\n' ;; 2) printf 'quit\n' ;;
+          esac
+          return 0 ;;
+      q|Q) printf '\033[%dA\r\033[J' "${#options[@]}" >&2; printf 'quit\n'; return 0 ;;
+    esac
+    printf '\033[%dA' "${#options[@]}" >&2
+  done
+}
+
+interactive_search_install() {
+  local query selection
+
+  while true; do
+    printf '\n%b🔍 Buscar app (vazio = menu, q = sair):%b ' "$CYBER_CYAN" "$RESET" >&2
+    if ! IFS= read -r query <&3; then
+      prime_warn "Entrada encerrada. Voltando ao menu."
+      return 0
+    fi
+    query="$(printf '%s' "$query" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+    [[ -z "$query" ]] && return 0
+    [[ "$query" == "q" || "$query" == "Q" ]] && return 1
+
+    prime_step "Buscando '${query}' no Flathub..."
+    local results=() line
+    while IFS= read -r line; do
+      [[ -n "$line" ]] && results+=("$line")
+    done < <(flatpak search --columns=application,name "$query" 2>/dev/null | awk -F'\t' 'NF>=2 && !seen[$1]++ {print $1 "\t" $2}' | head -15)
+
+    if [[ ${#results[@]} -eq 0 ]]; then
+      prime_warn "Nenhum resultado para '${query}'."
+      continue
+    fi
+
+    local options=()
+    local r app name
+    for r in "${results[@]}"; do
+      app="${r%%$'\t'*}"
+      name="${r#*$'\t'}"
+      options+=("$(printf '%-28s  %s' "$name" "$app")")
+    done
+    options+=("↩ Nova busca")
+
+    local selected=0 key total=${#options[@]}
+    echo -e "${CYBER_CYAN}Selecione um app para instalar:${RESET}" >&2
+    while true; do
+      local i=0
+      for opt in "${options[@]}"; do
+        if [[ $i -eq $selected ]]; then
+          printf "\r\033[K  ${CYBER_GREEN}▸ %s${RESET}\n" "$opt" >&2
+        else
+          printf "\r\033[K  ${CYBER_GRAY}  %s${RESET}\n" "$opt" >&2
+        fi
+        ((i++))
+      done
+
+      if ! IFS= read -rsn1 key <&3; then
+        selection=$total
+        break
+      fi
+      if [[ "$key" == $'\x1b' ]]; then
+        local _r1 _r2
+        IFS= read -rsn1 -t 0.2 _r1 <&3 || _r1=""
+        IFS= read -rsn1 -t 0.2 _r2 <&3 || _r2=""
+        key+="${_r1}${_r2}"
+      fi
+      case "$key" in
+        $'\x1b[A'|k) ((selected = (selected - 1 + total) % total)) ;;
+        $'\x1b[B'|j) ((selected = (selected + 1) % total)) ;;
+        '') printf '\033[%dA\r\033[J' "$total" >&2; selection=$((selected + 1)); break ;;
+        q|Q) printf '\033[%dA\r\033[J' "$total" >&2; selection=$total; break ;;
+      esac
+      printf '\033[%dA' "$total" >&2
+    done
+
+    if [[ "$selection" -ge 1 && "$selection" -lt "$total" ]]; then
+      local picked="${results[$((selection - 1))]}"
+      local app_id="${picked%%$'\t'*}"
+      prime_step "Instalando ${app_id}..."
+      install_package "$app_id"
+    fi
+  done
+}
+
+interactive_install() {
+  local mode
+  if ! _prime_menu_open_stdin; then
+    prime_warn "Seleção interativa indisponível neste terminal. Listando instalados."
+    show_installed_packages
+    return 0
+  fi
+
+  trap '_prime_menu_close_stdin' RETURN
+  while true; do
+    prime_header "CYBERWARE INSTALLATION" "⚡" "${CYBER_BLUE}"
+    mode="$(choose_install_mode)"
+
+    case "$mode" in
+      search)
+        show_installable_flatpak
+        interactive_search_install || break
+        ;;
+      list)
+        show_installed_packages
+        printf '\n%bPressione Enter para voltar...%b' "$CYBER_CYAN" "$RESET" >&2
+        local _pause
+        IFS= read -r _pause <&3 || true
+        ;;
+      quit|"")
+        prime_info "Instalação cancelada."
+        break
+        ;;
+    esac
+  done
 }
 
 run_install() {
-  if [[ $# -gt 0 ]]; then
-    install_package "$@"
-    return
+  case "${1:-}" in
+    -h|--help) show_install_help; return 0 ;;
+  esac
+  if [[ $# -eq 0 ]]; then
+    interactive_install
+    return $?
   fi
 
-  while true; do
-    show_header
-
-    echo -e "${CYBER_YELLOW}» Main Menu:${RESET}"
-
-    options=(
-      "Install Package"
-      "List Installed Packages"
-      "Exit"
-    )
-
-    PS3=$'\033[38;5;45m»»\033[0m '
-    select opt in "${options[@]}"; do
-      case $opt in
-        "Install Package")
-          read -p $'\033[38;5;45m»»\033[0m Enter package name: ' pkg
-          install_package "$pkg"
-          break
-          ;;
-        "List Installed Packages")
-          show_installed_packages
-          break
-          ;;
-        "Exit")
-          return 0
-          ;;
-        *)
-          echo -e "${CYBER_RED}✖ Invalid option${RESET}"
-          break
-          ;;
-      esac
-    done
+  prime_header "CYBERWARE INSTALLATION" "⚡" "${CYBER_BLUE}"
+  ensure_flatpak || true
+  local pkg rc=0
+  for pkg in "$@"; do
+    install_package "$pkg" || rc=$?
   done
+  return "$rc"
 }

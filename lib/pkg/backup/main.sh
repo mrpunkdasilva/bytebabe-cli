@@ -1,140 +1,108 @@
 #!/bin/bash
+# shellcheck source=/dev/null
+source "${BASE_DIR}/lib/pkg/_common.sh"
 
-# Cores Cyberpunk
-CYBER_PURPLE='\033[38;5;93m'
-CYBER_GREEN='\033[38;5;118m'
-CYBER_RED='\033[38;5;196m'
-CYBER_BLUE='\033[38;5;45m'
-CYBER_YELLOW='\033[38;5;227m'
-NC='\033[0m'
-
-# Efeitos
-FLASH="\033[5m"
-BOLD="\033[1m"
-RESET="\033[0m"
-
-# ASCII Art Header
-show_header() {
-  clear
-  echo -e "${CYBER_PURPLE}"
-  echo -e " █▄▄ █▀█ █▀▀ █▄▀ █▀▀ █▀█ ▄▀█ █▀▀ █▀▀ ▀█▀"
-  echo -e " █▄█ █▄█ █▄▄ █░█ ██▄ █▀▄ █▀█ █▄▄ ██▄ ░█░"
-  echo -e "${CYBER_BLUE}"
-  echo -e "╔════════════════════════════════════════╗"
-  echo -e "║   ${CYBER_PURPLE}⚡ ${CYBER_YELLOW}DATA ARCHIVAL v3.0 ${CYBER_BLUE}⚡   ║"
-  echo -e "╚════════════════════════════════════════╝${NC}"
+show_backup_help() {
+  prime_header "DATA ARCHIVAL" "💾" "${CYBER_PURPLE}"
+  prime_usage "backup" "<create|restore|list> [args]"
   echo
+  prime_section "COMANDOS"
+  echo -e "  ${CYBER_GREEN}create${RESET}  <origem> <destino>   Cria arquivo .tar.gz"
+  echo -e "  ${CYBER_GREEN}restore${RESET} <arquivo> <destino> Restaura um backup"
+  echo -e "  ${CYBER_GREEN}list${RESET}    [dir]               Lista backups no diretório"
+  prime_examples "backup create /home/user /mnt/backup" "backup restore backup_20250101.tar.gz /home/user" "backup list /mnt/backup"
 }
 
-# Mostra uso
-show_help() {
-  echo -e "\n${CYBER_YELLOW}${BOLD}USAGE:${RESET}"
-  echo -e "  ${CYBER_GREEN}backup create ${CYBER_BLUE}<source> <destination>"
-  echo -e "  ${CYBER_GREEN}backup restore ${CYBER_BLUE}<backup_file> <target>"
-  echo -e "  ${CYBER_GREEN}backup list${NC}"
-  echo -e "\n${CYBER_YELLOW}${BOLD}EXAMPLES:${RESET}"
-  echo -e "  ${CYBER_BLUE}backup create /home/user /mnt/backup"
-  echo -e "  ${CYBER_BLUE}backup restore backup_2023.tar.gz /home/user${NC}"
-}
-
-# Cria backup
 create_backup() {
-  local source=$1
-  local destination=$2
+  local source="$1" destination="$2"
   local backup_name="backup_$(date +%Y%m%d_%H%M%S).tar.gz"
 
-  echo -e "\n${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-  echo -e "${CYBER_BLUE}⌛ INITIATING DATA ARCHIVAL SEQUENCE...${NC}"
-
-  if tar -czf "${destination}/${backup_name}" -C "$(dirname "$source")" "$(basename "$source")"; then
-    echo -e "\n${CYBER_GREEN}✅ BACKUP SUCCESSFUL!${NC}"
-    echo -e "${CYBER_YELLOW}📦 Archive: ${CYBER_BLUE}${destination}/${backup_name}${NC}"
-    echo -e "${CYBER_YELLOW}💾 Size: ${CYBER_BLUE}$(du -h "${destination}/${backup_name}" | cut -f1)${NC}"
-  else
-    echo -e "\n${CYBER_RED}${FLASH}❌ BACKUP FAILED!${NC}${RESET}"
-    echo -e "${CYBER_YELLOW}Possible reasons:"
-    echo -e " - Source directory doesn't exist"
-    echo -e " - No write permissions in destination"
-    echo -e " - Not enough disk space${NC}"
+  prime_header "DATA ARCHIVAL" "💾" "${CYBER_PURPLE}"
+  if [[ ! -e "$source" ]]; then
+    prime_err "Origem não encontrada: $source"
+    return 1
   fi
-
-  echo -e "${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-}
-
-# Restaura backup
-restore_backup() {
-  local backup_file=$1
-  local target=$2
-
-  echo -e "\n${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-  echo -e "${CYBER_BLUE}⌛ INITIATING DATA RECOVERY SEQUENCE...${NC}"
-
-  if [ ! -f "$backup_file" ]; then
-    echo -e "\n${CYBER_RED}${FLASH}❌ BACKUP FILE NOT FOUND!${NC}${RESET}"
-    echo -e "${CYBER_YELLOW}Please verify the path: ${CYBER_BLUE}${backup_file}${NC}"
+  if [[ ! -d "$destination" ]]; then
+    prime_err "Diretório de destino não encontrado: $destination"
     return 1
   fi
 
-  if tar -xzf "$backup_file" -C "$target"; then
-    echo -e "\n${CYBER_GREEN}✅ RESTORE COMPLETE!${NC}"
-    echo -e "${CYBER_YELLOW}🔍 Contents restored to: ${CYBER_BLUE}${target}${NC}"
+  prime_step "Arquivando '${source}' → '${destination}/${backup_name}'..."
+  if tar -czf "${destination}/${backup_name}" -C "$(dirname "$source")" "$(basename "$source")"; then
+    local size
+    size=$(du -h "${destination}/${backup_name}" | cut -f1)
+    prime_ok "Backup criado: ${destination}/${backup_name} (${size})"
   else
-    echo -e "\n${CYBER_RED}${FLASH}❌ RESTORE FAILED!${NC}${RESET}"
-    echo -e "${CYBER_YELLOW}Possible reasons:"
-    echo -e " - Invalid backup file"
-    echo -e " - No write permissions in target"
-    echo -e " - Not enough disk space${NC}"
+    prime_err "Falha ao criar backup (verifique permissões/espaço)."
+    return 1
+  fi
+}
+
+restore_backup() {
+  local backup_file="$1" target="$2"
+
+  prime_header "DATA RECOVERY" "♻️" "${CYBER_PURPLE}"
+  if [[ ! -f "$backup_file" ]]; then
+    prime_err "Arquivo de backup não encontrado: $backup_file"
+    return 1
+  fi
+  if [[ ! -d "$target" ]]; then
+    prime_err "Diretório de destino não encontrado: $target"
+    return 1
   fi
 
-  echo -e "${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
+  prime_warn "Isso vai extrair o conteúdo em: ${target}"
+  prime_confirm "Confirmar restauração?" "N" || { prime_info "Operação cancelada."; return 0; }
+
+  prime_step "Restaurando '${backup_file}'..."
+  if tar -xzf "$backup_file" -C "$target"; then
+    prime_ok "Restauração concluída em: ${target}"
+  else
+    prime_err "Falha ao restaurar (arquivo inválido ou sem permissão/espaço)."
+    return 1
+  fi
 }
 
-# Lista backups
 list_backups() {
-  local dir=${1:-.}
+  local dir="${1:-.}"
+  prime_header "DATA ARCHIVAL" "💾" "${CYBER_PURPLE}"
+  prime_section "Backups em $(realpath "$dir" 2>/dev/null || echo "$dir")"
 
-  echo -e "\n${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-  echo -e "${CYBER_BLUE}📂 BACKUP ARCHIVES IN: ${CYBER_YELLOW}$(realpath "$dir")${NC}\n"
+  local found=0
+  while IFS= read -r -d '' f; do
+    found=1
+    local name size mtime
+    name=$(basename "$f")
+    size=$(du -h "$f" 2>/dev/null | cut -f1)
+    mtime=$(date -r "$f" '+%Y-%m-%d %H:%M' 2>/dev/null)
+    printf "  ${CYBER_GREEN}%-38s${RESET} ${CYBER_CYAN}%8s${RESET}  ${CYBER_GRAY}%s${RESET}\n" "$name" "$size" "$mtime"
+  done < <(find "$dir" -maxdepth 2 -name "backup_*.tar.gz" -print0 2>/dev/null | sort -z)
 
-  find "$dir" -name "backup_*.tar.gz" -printf "%f\t%s\t%Tb %Td %TY %TH:%TM\n" 2>/dev/null | \
-  while read -r name size date; do
-    printf "${CYBER_GREEN}%-30s ${CYBER_BLUE}%10s ${CYBER_YELLOW}%s${NC}\n" "$name" "$(numfmt --to=iec-i --suffix=B "$size")" "$date"
-  done
-
-  echo -e "${CYBER_PURPLE}${BOLD}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
+  if [[ $found -eq 0 ]]; then
+    prime_warn "Nenhum backup_*.tar.gz encontrado em ${dir}."
+  fi
 }
 
-# Função principal
 run_backup() {
-  show_header
-
-  case "$1" in
+  case "${1:-}" in
     create)
-      if [ $# -lt 3 ]; then
-        echo -e "${CYBER_RED}${FLASH}❌ MISSING ARGUMENTS!${NC}${RESET}"
-        show_help
-        return 1
-      fi
+      if [[ $# -lt 3 ]]; then prime_err "Uso: prime backup create <origem> <destino>"; return 1; fi
       create_backup "$2" "$3"
       ;;
     restore)
-      if [ $# -lt 3 ]; then
-        echo -e "${CYBER_RED}${FLASH}❌ MISSING ARGUMENTS!${NC}${RESET}"
-        show_help
-        return 1
-      fi
+      if [[ $# -lt 3 ]]; then prime_err "Uso: prime backup restore <arquivo> <destino>"; return 1; fi
       restore_backup "$2" "$3"
       ;;
     list)
       list_backups "${2:-.}"
       ;;
+    -h|--help|"")
+      show_backup_help
+      ;;
     *)
-      show_help
+      prime_err "Subcomando desconhecido: $1"
+      show_backup_help
+      return 1
       ;;
   esac
 }
-
-# Se executado diretamente
-if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-  run_backup "$@"
-fi

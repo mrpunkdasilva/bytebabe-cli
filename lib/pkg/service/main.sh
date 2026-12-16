@@ -1,169 +1,104 @@
 #!/bin/bash
+# shellcheck source=/dev/null
+source "${BASE_DIR}/lib/pkg/_common.sh"
 
-# Cores Cyberpunk
-CYBER_GREEN='\033[38;5;118m'
-CYBER_RED='\033[38;5;196m'
-CYBER_PINK='\033[38;5;199m'
-CYBER_BLUE='\033[38;5;45m'
-CYBER_YELLOW='\033[38;5;227m'
-CYBER_PURPLE='\033[38;5;93m'
-NC='\033[0m'
-
-# ASCII Art Header
-show_header() {
-  clear
-  echo -e "${CYBER_PINK}"
-  echo -e " █▀▀ ▄▀█ █▀▄▀█ █▀▀ █▀█ ▄▀█ █▀▀ █▀▀ ▀█▀"
-  echo -e " █▄▄ █▀█ █░▀░█ ██▄ █▀▄ █▀█ █▄▄ ██▄ ░█░"
-  echo -e "${CYBER_BLUE}"
-  echo -e "╔════════════════════════════════════════╗"
-  echo -e "║   ${CYBER_PINK}⚡ ${CYBER_YELLOW}SERVICE HACKER v2.0 ${CYBER_BLUE}⚡   "
-  echo -e "╚════════════════════════════════════════╝${NC}"
+show_service_help() {
+  prime_header "SERVICE HACKER" "🛠️" "${CYBER_PINK}"
+  prime_usage "service" "<scan|activate|terminate|reboot|diagnose> [serviço]"
   echo
+  prime_section "COMANDOS"
+  echo -e "  ${CYBER_GREEN}scan${RESET}                 Lista serviços (ativos/inativos)"
+  echo -e "  ${CYBER_GREEN}activate <svc>${RESET}       Inicia um serviço"
+  echo -e "  ${CYBER_GREEN}terminate <svc>${RESET}      Para um serviço"
+  echo -e "  ${CYBER_GREEN}reboot <svc>${RESET}         Reinicia um serviço"
+  echo -e "  ${CYBER_GREEN}diagnose <svc>${RESET}       Mostra status detalhado"
+  prime_examples "service scan" "service activate nginx" "service diagnose docker"
+  echo
+  prime_info "Sem argumentos: abre modo interativo."
 }
 
-# Lista serviços com estilo cyberpunk
 list_services() {
-  echo -e "\n${CYBER_PURPLE}▓▓▓▓▓▓▓▓▓▓▓▓▓ ${CYBER_BLUE}SYSTEM SERVICES ${CYBER_PURPLE}▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-
-  sudo systemctl list-units --type=service --all --no-pager | \
-  grep -E 'service.*loaded' | \
-  while read -r line; do
-    service=$(echo "$line" | awk '{print $1}')
-    status=$(echo "$line" | awk '{print $4}')
-
-    if [ "$status" = "active" ]; then
-      echo -e "${CYBER_GREEN}◉ ${service} ${CYBER_BLUE}>>> ${CYBER_GREEN}ALIVE${NC}"
-    else
-      echo -e "${CYBER_RED}◉ ${service} ${CYBER_BLUE}>>> ${CYBER_RED}DEAD${NC}"
-    fi
-  done | head -n 20
-
-  echo -e "\n${CYBER_YELLOW}HACKER TIP: Use 'systemctl list-units --type=service' for full list${NC}"
+  prime_header "SERVICE HACKER" "🛠️" "${CYBER_PINK}"
+  prime_section "Serviços do sistema (top 25)"
+  systemctl list-units --type=service --all --no-pager --no-legend 2>/dev/null \
+    | awk '{print $1, $3}' | head -n 25 \
+    | while read -r svc state; do
+        if [[ "$state" == "active" ]]; then
+          printf "  ${CYBER_GREEN}● %-45s${RESET} ${CYBER_GREEN}ativo${RESET}\n" "$svc"
+        elif [[ "$state" == "failed" ]]; then
+          printf "  ${CYBER_RED}● %-45s${RESET} ${CYBER_RED}falhou${RESET}\n" "$svc"
+        else
+          printf "  ${CYBER_GRAY}○ %-45s${RESET} ${CYBER_GRAY}%s${RESET}\n" "$svc" "$state"
+        fi
+      done
 }
 
-# Menu cyberpunk
-show_menu() {
-  show_header
-  echo -e "${CYBER_PINK}┌────────────────────────────────────────────┐"
-  echo -e "│ ${CYBER_BLUE}1) ${CYBER_GREEN}SCAN SYSTEM SERVICES ${CYBER_PINK}               "
-  echo -e "│ ${CYBER_BLUE}2) ${CYBER_GREEN}ACTIVATE SERVICE ${CYBER_PINK}                   "
-  echo -e "│ ${CYBER_BLUE}3) ${CYBER_RED}TERMINATE SERVICE ${CYBER_PINK}                    "
-  echo -e "│ ${CYBER_BLUE}4) ${CYBER_YELLOW}REBOOT SERVICE ${CYBER_PINK}                    "
-  echo -e "│ ${CYBER_BLUE}5) ${CYBER_BLUE}SERVICE DIAGNOSTICS ${CYBER_PINK}                 "
-  echo -e "│ ${CYBER_BLUE}6) ${CYBER_RED}EXIT TO MATRIX ${CYBER_PINK}                       "
-  echo -e "└────────────────────────────────────────────┘${NC}"
-}
-
-# Ações com mensagens cyberpunk
 service_action() {
-  local action=$1
-  local service=$2
-
+  local action="$1" service="$2"
+  if [[ -z "$service" ]]; then
+    prime_err "Informe o nome do serviço."
+    return 1
+  fi
   case "$action" in
     start)
-      echo -e "\n${CYBER_GREEN}⌛ INITIATING ${service} SEQUENCE...${NC}"
-      sudo systemctl start "$service" && \
-      echo -e "${CYBER_GREEN}✅ ${service} ACTIVATION SUCCESSFUL!${NC}" || \
-      echo -e "${CYBER_RED}❌ ${service} ACTIVATION FAILED!${NC}"
+      prime_step "Ativando ${service}..."
+      sudo systemctl start "$service" && prime_ok "${service} ativado." || { prime_err "Falha ao ativar ${service}."; return 1; }
       ;;
     stop)
-      echo -e "\n${CYBER_RED}⌛ TERMINATING ${service} PROCESS...${NC}"
-      sudo systemctl stop "$service" && \
-      echo -e "${CYBER_GREEN}✅ ${service} TERMINATION SUCCESSFUL!${NC}" || \
-      echo -e "${CYBER_RED}❌ ${service} TERMINATION FAILED!${NC}"
+      prime_warn "Isso vai parar o serviço '${service}'."
+      prime_confirm "Confirmar?" "N" || { prime_info "Cancelado."; return 0; }
+      prime_step "Parando ${service}..."
+      sudo systemctl stop "$service" && prime_ok "${service} parado." || { prime_err "Falha ao parar ${service}."; return 1; }
       ;;
     restart)
-      echo -e "\n${CYBER_YELLOW}⌛ REBOOTING ${service} SYSTEM...${NC}"
-      sudo systemctl restart "$service" && \
-      echo -e "${CYBER_GREEN}✅ ${service} REBOOT COMPLETE!${NC}" || \
-      echo -e "${CYBER_RED}❌ ${service} REBOOT FAILED!${NC}"
+      prime_step "Reiniciando ${service}..."
+      sudo systemctl restart "$service" && prime_ok "${service} reiniciado." || { prime_err "Falha ao reiniciar ${service}."; return 1; }
       ;;
     status)
-      echo -e "\n${CYBER_BLUE}🔍 ${service} SYSTEM DIAGNOSTICS:${NC}"
-      sudo systemctl status "$service" --no-pager -l
+      prime_section "Diagnóstico: ${service}"
+      sudo systemctl status "$service" --no-pager -l 2>&1 | sed 's/^/  /'
       ;;
   esac
 }
 
-# Modo interativo cyberpunk
 interactive_mode() {
   while true; do
-    show_menu
-    read -p "$(echo -e "${CYBER_PINK}CHOOSE YOUR HACK [1-6]: ${NC}")" choice
-
-    case $choice in
+    prime_header "SERVICE HACKER" "🛠️" "${CYBER_PINK}"
+    echo -e "  ${CYBER_GREEN}1)${RESET} Scan (listar serviços)"
+    echo -e "  ${CYBER_GREEN}2)${RESET} Ativar serviço"
+    echo -e "  ${CYBER_GREEN}3)${RESET} Parar serviço"
+    echo -e "  ${CYBER_GREEN}4)${RESET} Reiniciar serviço"
+    echo -e "  ${CYBER_GREEN}5)${RESET} Diagnóstico"
+    echo -e "  ${CYBER_RED}6)${RESET} Sair"
+    echo
+    local choice svc
+    prime_prompt choice "Escolha [1-6]"
+    case "$choice" in
       1) list_services ;;
-      2)
-        read -p "$(echo -e "${CYBER_GREEN}ENTER SERVICE TO ACTIVATE: ${NC}")" service
-        service_action "start" "$service"
-        ;;
-      3)
-        read -p "$(echo -e "${CYBER_RED}ENTER SERVICE TO TERMINATE: ${NC}")" service
-        service_action "stop" "$service"
-        ;;
-      4)
-        read -p "$(echo -e "${CYBER_YELLOW}ENTER SERVICE TO REBOOT: ${NC}")" service
-        service_action "restart" "$service"
-        ;;
-      5)
-        read -p "$(echo -e "${CYBER_BLUE}ENTER SERVICE TO SCAN: ${NC}")" service
-        service_action "status" "$service"
-        ;;
-      6)
-        echo -e "\n${CYBER_PURPLE}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-        echo -e "${CYBER_RED}⚠ WARNING: EXITING THE SYSTEM... ⚠${NC}"
-        echo -e "${CYBER_PURPLE}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-        sleep 1
-        return 0
-        ;;
-      *)
-        echo -e "\n${CYBER_RED}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-        echo -e " ${CYBER_YELLOW}⚠ INVALID OPTION! TRY AGAIN, HACKER! ⚠${NC}"
-        echo -e "${CYBER_RED}▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${NC}"
-        ;;
+      2) prime_prompt svc "Serviço para ativar";   service_action start "$svc" ;;
+      3) prime_prompt svc "Serviço para parar";    service_action stop "$svc" ;;
+      4) prime_prompt svc "Serviço para reiniciar"; service_action restart "$svc" ;;
+      5) prime_prompt svc "Serviço para diagnosticar"; service_action status "$svc" ;;
+      6|q|Q) prime_info "Saindo."; return 0 ;;
+      *) prime_warn "Opção inválida." ;;
     esac
-
-    read -p "$(echo -e "${CYBER_PINK}PRESS ENTER TO CONTINUE HACKING...${NC}")" _
+    echo
+    read -r -p "$(echo -e "${CYBER_GRAY}Enter para continuar...${RESET}")" _
   done
 }
 
-# Modo direto cyberpunk
 direct_mode() {
   case "$1" in
-    scan) list_services ;;
-    activate)
-      service_action "start" "$2"
-      ;;
-    terminate)
-      service_action "stop" "$2"
-      ;;
-    reboot)
-      service_action "restart" "$2"
-      ;;
-    diagnose)
-      service_action "status" "$2"
-      ;;
+    scan)      list_services ;;
+    activate)  service_action start "$2" ;;
+    terminate) service_action stop "$2" ;;
+    reboot)    service_action restart "$2" ;;
+    diagnose)  service_action status "$2" ;;
+    -h|--help) show_service_help ;;
     *)
-      echo -e "${CYBER_PINK}"
-      echo -e "╔════════════════════════════════════════╗"
-      echo -e "║ ${CYBER_RED}⚠ INVALID COMMAND STRUCTURE! ⚠ ${CYBER_PINK}"
-      echo -e "╚════════════════════════════════════════╝${NC}"
-      echo -e "\n${CYBER_BLUE}USAGE:${NC}"
-      echo -e " ${CYBER_GREEN}$0 scan${NC}"
-      echo -e " ${CYBER_GREEN}$0 activate|terminate|reboot|diagnose <service>${NC}"
-      echo -e "\n${CYBER_YELLOW}EXAMPLE:${NC}"
-      echo -e " ${CYBER_GREEN}$0 activate nginx${NC}"
+      prime_err "Comando de serviço inválido: ${1:-<vazio>}"
+      show_service_help
       return 1
       ;;
   esac
 }
-
-# Main
-if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  if [ $# -eq 0 ]; then
-    interactive_mode
-  else
-    direct_mode "$@"
-  fi
-fi

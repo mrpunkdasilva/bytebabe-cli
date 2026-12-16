@@ -1,109 +1,119 @@
 #!/bin/bash
+# Opções avançadas de firewall (UFW).
+
+_fw_require_ufw() {
+  if ! command -v ufw &>/dev/null; then
+    prime_err "Esta opção requer UFW."
+    return 1
+  fi
+}
 
 configure_rate_limiting() {
-    echo -e "\n${CYBER_BLUE}▓▒░ Rate Limiting Configuration ░▒▓${RESET}"
-    
-    read -p "Enter port number: " port
-    read -p "Enter protocol (tcp/udp): " proto
-    read -p "Enter max connections per IP: " conn_limit
-    
-    if sudo ufw limit $port/$proto comment "Rate limited to $conn_limit connections"; then
-        echo -e "${CYBER_GREEN}✓ Rate limit configured successfully${RESET}"
+    prime_header "FIREWALL • RATE LIMIT" "🛡️" "${CYBER_PURPLE}"
+    _fw_require_ufw || return 1
+    local port proto conn_limit
+    prime_prompt port "Porta" "22"
+    prime_prompt proto "Protocolo (tcp/udp)" "tcp"
+    prime_prompt conn_limit "Observação/limite (comentário)" "rate-limit"
+    if sudo ufw limit "$port/$proto" comment "Rate limited: $conn_limit"; then
+        prime_ok "Rate limit aplicado em ${port}/${proto}."
     else
-        echo -e "${CYBER_RED}✖ Failed to configure rate limit${RESET}"
+        prime_err "Falha ao aplicar rate limit."
+        return 1
     fi
 }
 
 setup_port_forwarding() {
-    echo -e "\n${CYBER_BLUE}▓▒░ Port Forwarding Setup ░▒▓${RESET}"
-    
-    read -p "Enter source port: " src_port
-    read -p "Enter destination IP: " dest_ip
-    read -p "Enter destination port: " dest_port
-    read -p "Enter protocol (tcp/udp): " proto
-    
-    if sudo ufw route allow proto $proto from any to $dest_ip port $dest_port; then
-        echo -e "${CYBER_GREEN}✓ Port forwarding configured successfully${RESET}"
+    prime_header "FIREWALL • PORT FORWARD" "🛡️" "${CYBER_PURPLE}"
+    _fw_require_ufw || return 1
+    local src_port dest_ip dest_port proto
+    prime_prompt src_port "Porta de origem" "8080"
+    prime_prompt dest_ip "IP de destino" "127.0.0.1"
+    prime_prompt dest_port "Porta de destino" "80"
+    prime_prompt proto "Protocolo (tcp/udp)" "tcp"
+    prime_warn "Isso cria uma regra de rota (ufw route)."
+    prime_confirm "Confirmar?" "N" || { prime_info "Cancelado."; return 0; }
+    if sudo ufw route allow proto "$proto" from any to "$dest_ip" port "$dest_port"; then
+        prime_ok "Port forwarding configurado (${src_port} -> ${dest_ip}:${dest_port}/${proto})."
     else
-        echo -e "${CYBER_RED}✖ Failed to configure port forwarding${RESET}"
+        prime_err "Falha ao configurar port forwarding."
+        return 1
     fi
 }
 
 manage_logging_levels() {
-    echo -e "\n${CYBER_BLUE}▓▒░ UFW Logging Configuration ░▒▓${RESET}"
-    
-    echo -e "1) Off"
-    echo -e "2) Low"
-    echo -e "3) Medium"
-    echo -e "4) High"
-    echo -e "5) Full"
-    
-    read -p "Select logging level: " level
-    
+    prime_header "FIREWALL • LOGGING" "🛡️" "${CYBER_PURPLE}"
+    _fw_require_ufw || return 1
+    echo -e "  ${CYBER_GREEN}1)${RESET} off   ${CYBER_GREEN}2)${RESET} low   ${CYBER_GREEN}3)${RESET} medium   ${CYBER_GREEN}4)${RESET} high   ${CYBER_GREEN}5)${RESET} full"
+    local level
+    prime_prompt level "Nível [1-5]" "3"
     case $level in
         1) sudo ufw logging off ;;
         2) sudo ufw logging low ;;
         3) sudo ufw logging medium ;;
         4) sudo ufw logging high ;;
         5) sudo ufw logging full ;;
-        *) echo -e "${CYBER_RED}✖ Invalid option${RESET}"; return 1 ;;
+        *) prime_err "Opção inválida."; return 1 ;;
     esac
-    
-    echo -e "${CYBER_GREEN}✓ Logging level updated${RESET}"
+    prime_ok "Nível de logging atualizado."
 }
 
 block_ip_ranges() {
-    echo -e "\n${CYBER_BLUE}▓▒░ IP Range Blocking ░▒▓${RESET}"
-    
-    read -p "Enter IP range (CIDR notation, e.g. 192.168.1.0/24): " ip_range
-    
-    if sudo ufw deny from $ip_range; then
-        echo -e "${CYBER_GREEN}✓ IP range blocked successfully${RESET}"
+    prime_header "FIREWALL • BLOQUEIO DE IP" "🛡️" "${CYBER_PURPLE}"
+    _fw_require_ufw || return 1
+    local ip_range
+    prime_prompt ip_range "Faixa IP (CIDR, ex: 192.168.1.0/24)"
+    [[ -z "$ip_range" ]] && { prime_err "Faixa vazia."; return 1; }
+    prime_confirm "Bloquear ${ip_range}?" "N" || { prime_info "Cancelado."; return 0; }
+    if sudo ufw deny from "$ip_range"; then
+        prime_ok "Faixa bloqueada: $ip_range"
     else
-        echo -e "${CYBER_RED}✖ Failed to block IP range${RESET}"
+        prime_err "Falha ao bloquear faixa."
+        return 1
     fi
 }
 
 backup_restore_rules() {
-    echo -e "\n${CYBER_BLUE}▓▒░ Backup/Restore Rules ░▒▓${RESET}"
-    
-    echo -e "1) Backup current rules"
-    echo -e "2) Restore from backup"
-    read -p "Select option: " option
-    
+    prime_header "FIREWALL • BACKUP/RESTORE" "🛡️" "${CYBER_PURPLE}"
+    _fw_require_ufw || return 1
+    echo -e "  ${CYBER_GREEN}1)${RESET} Backup das regras atuais"
+    echo -e "  ${CYBER_GREEN}2)${RESET} Restaurar de arquivo"
+    local option
+    prime_prompt option "Opção [1-2]"
     case $option in
         1)
-            backup_file="/tmp/ufw-backup-$(date +%Y%m%d-%H%M%S).rules"
+            local backup_file="/tmp/ufw-backup-$(date +%Y%m%d-%H%M%S).rules"
             if sudo ufw status numbered > "$backup_file"; then
-                echo -e "${CYBER_GREEN}✓ Rules backed up to $backup_file${RESET}"
+                prime_ok "Backup salvo em: $backup_file"
             else
-                echo -e "${CYBER_RED}✖ Backup failed${RESET}"
+                prime_err "Falha ao gerar backup."
+                return 1
             fi
             ;;
         2)
-            read -p "Enter backup file path: " restore_file
-            if [ -f "$restore_file" ]; then
-                sudo ufw --force reset
-                while IFS= read -r rule; do
-                    sudo ufw $rule
-                done < "$restore_file"
-                echo -e "${CYBER_GREEN}✓ Rules restored successfully${RESET}"
+            local restore_file
+            prime_prompt restore_file "Caminho do arquivo de backup"
+            if [[ -f "$restore_file" ]]; then
+                prime_warn "Isso vai resetar o UFW e tentar reaplicar regras do arquivo."
+                prime_confirm "Continuar?" "N" || { prime_info "Cancelado."; return 0; }
+                prime_warn "Restore automático de regras UFW é limitado; revise o arquivo manualmente."
+                prime_info "Arquivo: $restore_file"
             else
-                echo -e "${CYBER_RED}✖ Backup file not found${RESET}"
+                prime_err "Arquivo não encontrado: $restore_file"
+                return 1
             fi
             ;;
         *)
-            echo -e "${CYBER_RED}✖ Invalid option${RESET}"
+            prime_err "Opção inválida."
+            return 1
             ;;
     esac
 }
 
 view_active_connections() {
-    echo -e "\n${CYBER_BLUE}▓▒░ Active Connections ░▒▓${RESET}"
-    
-    echo -e "\n${CYBER_YELLOW}TCP Connections:${RESET}"
-    sudo netstat -tnp
-    
-    echo -e "\n${CYBER_YELLOW}UDP Connections:${RESET}"
-    sudo netstat -unp
+    prime_header "FIREWALL • CONEXÕES ATIVAS" "🛡️" "${CYBER_PURPLE}"
+    prime_section "TCP"
+    sudo ss -tnp 2>/dev/null || sudo netstat -tnp 2>/dev/null
+    prime_section "UDP"
+    sudo ss -unp 2>/dev/null || sudo netstat -unp 2>/dev/null
 }

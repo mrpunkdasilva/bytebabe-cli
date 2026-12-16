@@ -130,6 +130,9 @@ show_help() {
     echo -e "  ${CYBER_GREEN}mcp${RESET}           Servidor MCP da CLI (stdio) para clients de IA"
     echo -e "    ${CYBER_GRAY}└─ status${RESET}       Verifica Node.js, dependências e entrypoint"
     echo -e "    ${CYBER_GRAY}└─ help${RESET}         Mostra o comando de configuração do client"
+    echo -e "  ${CYBER_GREEN}whim${RESET}          Mapa de taqueamento do Whimsical via MCP"
+    echo -e "    ${CYBER_GRAY}└─ use/list/show${RESET}  Board ativo, pendentes e detalhes"
+    echo -e "    ${CYBER_GRAY}└─ prompt${RESET}        Gera um Markdown único e copia para a IDE"
     echo -e ""
     echo -e "${CYBER_YELLOW}⚡ ${CYBER_BLUE}INFRASTRUCTURE:${RESET}"
     echo -e "  ${CYBER_GREEN}servers${RESET}       Gerenciamento de servidores"
@@ -161,6 +164,10 @@ show_help() {
     echo -e "${CYBER_YELLOW}⚡ ${CYBER_BLUE}ALIASES GLOBAIS:${RESET}"
     echo -e "  ${CYBER_GREEN}dev${RESET}  → ${CYBER_CYAN}devtools${RESET}          ${CYBER_GREEN}dt${RESET}  → ${CYBER_CYAN}devtools terminal${RESET}"
     echo -e "  ${CYBER_GREEN}term${RESET} → ${CYBER_CYAN}devtools terminal${RESET}  ${CYBER_GREEN}atuin${RESET} → ${CYBER_CYAN}devtools terminal atuin${RESET}"
+    echo -e ""
+    echo -e "${CYBER_YELLOW}⚡ ${CYBER_BLUE}DELIVERY:${RESET}"
+    echo -e "  ${CYBER_GREEN}ship${RESET}          Prepara a entrega: segredos, checks, draft de PR e commit/push/PR"
+    echo -e "  ${CYBER_GREEN}doctor${RESET}        Diagnostica ambiente/projeto; --fix corrige permissões seguras"
     echo -e ""
     echo -e "${CYBER_YELLOW}⚡ ${CYBER_BLUE}SYSTEM:${RESET}"
     echo -e "  ${CYBER_GREEN}--version${RESET}, ${CYBER_GREEN}-v${RESET}  Mostra a versão da CLI"
@@ -258,8 +265,17 @@ case "$1" in
     mcp)
         run_command "${BASE_DIR}/commands/mcp/main.sh" main "${@:2}"
         ;;
+    whim)
+        run_command "${BASE_DIR}/commands/whim/main.sh" main "${@:2}"
+        ;;
     flux)
         run_command "${BASE_DIR}/commands/flux/main.sh" main "${@:2}"
+        ;;
+    ship)
+        run_command "${BASE_DIR}/commands/ship/main.sh" main "${@:2}"
+        ;;
+    doctor)
+        run_command "${BASE_DIR}/commands/doctor/main.sh" main "${@:2}"
         ;;
     --version|-v)
         show_version
